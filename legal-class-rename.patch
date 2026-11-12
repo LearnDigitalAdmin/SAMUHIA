@@ -1,0 +1,71 @@
+diff -ruN a/src/pages/legal.js b/src/pages/legal.js
+--- a/src/pages/legal.js
++++ b/src/pages/legal.js
+@@ -29,7 +29,7 @@
+   const co = legal.company;
+   const path = `/${key}/`;
+   const title = `${c.seoTitle} | ${site.name}`;
+-  const body = `<div class="page wrap"><article class="lg">
++  const body = `<div class="page wrap"><article class="legal-doc">
+   <header><p class="eyebrow">Legal</p><h1>${esc(c.title)}</h1><p class="lead">${t(doc.intro)}</p>
+   <p class="muted lg-meta">Version ${esc(co.version)} · Effective ${esc(co.effective)} · Last updated ${esc(co.updated)}</p></header>
+   <aside class="lg-short" aria-labelledby="short"><h2 id="short">${esc(doc.summaryTitle)}</h2><ul>${each(doc.summary, (i) => `<li>${t(i)}</li>`)}</ul></aside>
+diff -ruN a/src/styles/legal.css b/src/styles/legal.css
+--- a/src/styles/legal.css
++++ b/src/styles/legal.css
+@@ -1,9 +1,9 @@
+ /* Privacy Policy and Terms of Use: summary box, contents list, readable tables. */
+ /* ===== LEGAL ===== */
+-.lg {
++.legal-doc {
+   max-width:860px;
+ }
+-.lg header .lead {
++.legal-doc header .lead {
+   max-width:68ch;
+ }
+ .lg-meta {
+@@ -38,12 +38,12 @@
+   text-transform:uppercase;
+   color:var(--color-muted);
+ }
+-.lg a {
++.legal-doc a {
+   color:var(--color-primary);
+   text-decoration:underline;
+   text-underline-offset:2px;
+ }
+-.lg a:hover {
++.legal-doc a:hover {
+   text-decoration-thickness:2px;
+ }
+ .lg-toc ol {
+@@ -55,21 +55,21 @@
+ .lg-toc li {
+   margin:4px 0;
+ }
+-.lg section h2 {
++.legal-doc section h2 {
+   margin:48px 0 14px;
+   font-size:clamp(1.3rem,2.4vw,1.7rem);
+ }
+-.lg section p,
+-.lg section ul,
+-.lg section ol {
++.legal-doc section p,
++.legal-doc section ul,
++.legal-doc section ol {
+   max-width:72ch;
+   margin-top:12px;
+ }
+-.lg section ul,
+-.lg section ol {
++.legal-doc section ul,
++.legal-doc section ol {
+   padding-left:1.3em;
+ }
+-.lg section li {
++.legal-doc section li {
+   margin:6px 0;
+ }
+ .lg-tw {

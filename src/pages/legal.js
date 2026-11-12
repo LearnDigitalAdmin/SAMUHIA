@@ -29,11 +29,11 @@ const legalPage = (key, other) => {
   const co = legal.company;
   const path = `/${key}/`;
   const title = `${c.seoTitle} | ${site.name}`;
-  const body = `<div class="page wrap"><article class="lg">
+  const body = `<div class="page wrap"><article class="legal-doc">
   <header><p class="eyebrow">Legal</p><h1>${esc(c.title)}</h1><p class="lead">${t(doc.intro)}</p>
   <p class="muted lg-meta">Version ${esc(co.version)} · Effective ${esc(co.effective)} · Last updated ${esc(co.updated)}</p></header>
   <aside class="lg-short" aria-labelledby="short"><h2 id="short">${esc(doc.summaryTitle)}</h2><ul>${each(doc.summary, (i) => `<li>${t(i)}</li>`)}</ul></aside>
-  <nav class="lg-toc" aria-label="Contents"><p class="ftitle">Contents</p><ol>${each(doc.sections, (s) => `<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`)}</ol></nav>
+  <div class="lg-toc" role="navigation" aria-label="Contents"><p class="lg-toc-title">Contents</p><ol>${each(doc.sections, (s) => `<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`)}</ol></div>
   ${each(doc.sections, (s, i) => `<section aria-labelledby="${esc(s.id)}"><h2 id="${esc(s.id)}">${i + 1}. ${esc(s.title)}</h2>${each(s.blocks, (b) => block(b, s.title))}</section>`)}
   <p class="lg-other"><a href="${esc(other.href)}">${esc(other.label)} →</a></p>
 </article></div>`;

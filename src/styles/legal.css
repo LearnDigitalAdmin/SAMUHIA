@@ -1,9 +1,9 @@
 /* Privacy Policy and Terms of Use: summary box, contents list, readable tables. */
 /* ===== LEGAL ===== */
-.lg {
+.legal-doc {
   max-width:860px;
 }
-.lg header .lead {
+.legal-doc header .lead {
   max-width:68ch;
 }
 .lg-meta {
@@ -30,6 +30,22 @@
 .lg-toc {
   margin-top:28px;
 }
+.lg-toc-title {
+  margin-bottom:10px;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--color-muted);
+}
+.legal-doc a {
+  color:var(--color-primary);
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.legal-doc a:hover {
+  text-decoration-thickness:2px;
+}
 .lg-toc ol {
   columns:2 260px;
   gap:28px;
@@ -39,21 +55,21 @@
 .lg-toc li {
   margin:4px 0;
 }
-.lg section h2 {
+.legal-doc section h2 {
   margin:48px 0 14px;
   font-size:clamp(1.3rem,2.4vw,1.7rem);
 }
-.lg section p,
-.lg section ul,
-.lg section ol {
+.legal-doc section p,
+.legal-doc section ul,
+.legal-doc section ol {
   max-width:72ch;
   margin-top:12px;
 }
-.lg section ul,
-.lg section ol {
+.legal-doc section ul,
+.legal-doc section ol {
   padding-left:1.3em;
 }
-.lg section li {
+.legal-doc section li {
   margin:6px 0;
 }
 .lg-tw {
