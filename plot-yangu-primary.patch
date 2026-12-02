@@ -1,0 +1,391 @@
+diff --git a/src/content/home.json b/src/content/home.json
+index 090a1f2..ef79708 100644
+--- a/src/content/home.json
++++ b/src/content/home.json
+@@ -1,19 +1,19 @@
+ {
+-  "seoTitle": "SAMUHIA — Technology That Moves Business Forward",
++  "seoTitle": "SAMUHIA — Plot Yangu Property Management for Kenya",
+   "hero": {
+-    "eyebrow": "Technology built for the real world · Kenya",
+-    "titleLead": "Technology That Moves",
+-    "titleEmphasis": "Business Forward.",
+-    "lead": "SAMUHIA builds practical digital products that help businesses, institutions, communities and individuals operate, connect and grow.",
++    "eyebrow": "Plot Yangu · Property management · Kenya",
++    "titleLead": "Run every property,",
++    "titleEmphasis": "every team, every shilling.",
++    "lead": "Plot Yangu is SAMUHIA's flagship platform for landlords and agencies: properties, tenants, M-Pesa rent, team roles, agency offices and built-in accounting, working even offline.",
+     "primaryCta": {
+-      "label": "Explore our products",
+-      "href": "/products/"
++      "label": "Open Plot Yangu",
++      "href": "/products/plot-yangu/"
+     },
+     "secondaryCta": {
+-      "label": "About SAMUHIA",
+-      "href": "/about/"
++      "label": "Explore all products",
++      "href": "/products/"
+     },
+-    "ecosystemTitle": "Different products. One technology ecosystem.",
++    "ecosystemTitle": "Plot Yangu at the centre of one technology ecosystem.",
+     "ecosystemHint": "Select a product to see what it does."
+   },
+   "stats": [
+@@ -35,9 +35,9 @@
+     }
+   ],
+   "intro": {
+-    "eyebrow": "01 — Built for the real world",
+-    "title": "One company. Multiple digital systems.",
+-    "lead": "SAMUHIA builds focused products for different operational environments while keeping a common technology ecosystem underneath.",
++    "eyebrow": "01 — The SAMUHIA ecosystem",
++    "title": "Plot Yangu, supported by an ecosystem built around it.",
++    "lead": "Plot Yangu leads. Payments, Desk, MyChama and MyRegister share the same technology underneath.",
+     "productsHeading": "Our products"
+   },
+   "solutions": {
+@@ -88,11 +88,11 @@
+     }
+   },
+   "cta": {
+-    "title": "Explore what we're building.",
+-    "lead": "From community finance to property management, education and digital services, explore the technology powering the SAMUHIA ecosystem.",
++    "title": "Start with Plot Yangu.",
++    "lead": "Landlords, agencies, developers and cooperatives can register interest, or open the app and start with 3 months of Business free.",
+     "primary": {
+-      "label": "Explore products",
+-      "href": "/products/"
++      "label": "Open Plot Yangu",
++      "href": "/products/plot-yangu/"
+     },
+     "secondary": {
+       "label": "Contact SAMUHIA",
+@@ -101,13 +101,17 @@
+     "contactTitle": "Let's build what matters."
+   },
+   "faq": [
++    {
++      "q": "What is Plot Yangu?",
++      "a": "Plot Yangu is SAMUHIA's flagship property management platform for landlords and agencies in Kenya. It covers properties, tenants, invoices, M-Pesa rent, team roles, agency offices and built-in accounting, and works offline."
++    },
+     {
+       "q": "What is SAMUHIA?",
+       "a": "SAMUHIA is a Kenyan technology company founded in 2023 that builds practical digital products for businesses, institutions, communities and individuals."
+     },
+     {
+       "q": "Which products does SAMUHIA offer?",
+-      "a": "Plot Yangu for property management, MyRegister for school attendance and parent SMS, MyChama for chamas, Samuhia Desk for agents who support them, and Samuhia Payments, the payment layer behind them."
++      "a": "Plot Yangu for property management, with Samuhia Payments as its payment layer, Samuhia Desk for agents who support landlords, MyChama for chamas and MyRegister for school attendance and parent SMS."
+     },
+     {
+       "q": "Is MyRegister free?",
+@@ -126,10 +130,49 @@
+       "a": "Yes. The SAMUHIA WhatsApp bot is on +254 101 716 473. Message it to pay rent, get a rent invoice, open My Chama, use Landlord Watch or search House to Rent, in English or Kiswahili. To reach the SAMUHIA team directly, use the details on the Contact page."
+     }
+   ],
+-  "description": "SAMUHIA is a Kenyan technology company building practical digital products for property management, schools, chamas, payments and small businesses.",
++  "description": "SAMUHIA builds Plot Yangu, Kenya's property management platform with teams, agency offices, accounting and M-Pesa rent, plus payments, chama and school tools.",
+   "bot": {
+     "title": "Chat with SAMUHIA on WhatsApp",
+     "text": "Our WhatsApp bot is open on +254 101 716 473. Message it to pay rent, get a rent invoice, open your chama, follow your property with Landlord Watch or search for a house to rent, in English or Kiswahili.",
+     "text2": ""
++  },
++  "flagship": {
++    "eyebrow": "Our flagship · Plot Yangu",
++    "title": "Property management that has grown into a full platform.",
++    "lead": "From one landlord to a multi-office agency, Plot Yangu keeps your team, your tenants and your books on the same page.",
++    "cta": {
++      "label": "See Plot Yangu",
++      "href": "/products/plot-yangu/"
++    },
++    "cta2": {
++      "label": "Get started",
++      "href": "/products/plot-yangu/get-started/"
++    },
++    "items": [
++      {
++        "title": "Teams and roles",
++        "text": "Invite managers, caretakers, agents, office admins and accountants. Everyone sees what their role needs."
++      },
++      {
++        "title": "Agency offices",
++        "text": "A Head Office with branch offices, agents and accountants, each with its own dashboard."
++      },
++      {
++        "title": "Built-in accounting",
++        "text": "Collected rent, commission, collection costs and landlord payout from one engine that balances to the cent."
++      },
++      {
++        "title": "Landlord statements",
++        "text": "Build a monthly statement in one click, with approvals and an audit log behind it."
++      },
++      {
++        "title": "M-Pesa and WhatsApp",
++        "text": "Rent by M-Pesa, SMS and WhatsApp reminders, Landlord Watch and House to Rent."
++      },
++      {
++        "title": "Works offline",
++        "text": "Online-first sync that queues safely when the signal drops. Web, Android and desktop."
++      }
++    ]
+   }
+ }
+diff --git a/src/content/products/plot-yangu.json b/src/content/products/plot-yangu.json
+index bbc2d81..f67bdef 100644
+--- a/src/content/products/plot-yangu.json
++++ b/src/content/products/plot-yangu.json
+@@ -1,38 +1,41 @@
+ {
+-  "order": 4,
++  "order": 0,
+   "slug": "plot-yangu",
+   "name": "Plot Yangu",
+   "category": "Property Management",
+-  "audience": "Landlords, property agents, managers and caretakers",
++  "audience": "Landlords, property agencies and their offices, agents, accountants, managers and caretakers",
+   "status": "Operational",
+   "appUrl": "https://plot.samuhia.co.ke",
+   "color": "#7A3E8E",
+   "abbr": "PY",
+-  "description": "Properties, units, tenants, invoices and M-Pesa rent in one dashboard. Works offline on web, Android and desktop.",
+-  "longDescription": "Plot Yangu is a property management app for landlords and property agents in Kenya. It keeps properties, units, tenants, invoices and M-Pesa payments in one dashboard, stores your data on your device first so it works offline, and syncs across devices in the cloud on paid plans. Landlord Watch gives landlords of agent-managed properties a read-only view of their rent on WhatsApp or the web, and House to Rent lists vacant units for people searching by area on WhatsApp.",
+-  "problem": "Rent tracking, arrears, expenses and tenant messages are scattered, so owners rarely see the true financial picture of their properties.",
++  "description": "Property management for Kenya: properties, tenants, invoices and M-Pesa rent, now with team roles, agency offices and built-in accounting. Works offline.",
++  "longDescription": "Plot Yangu is Kenya's property management platform for landlords and agencies. It keeps properties, units, tenants, invoices and M-Pesa payments in one dashboard and works offline first. It now runs whole teams: owners invite managers and caretakers, agencies run a Head Office with branch offices, agents and accountants, and every shilling is accounted for. Rent collected, agent commission, collection costs and the landlord's payout come from one accounting engine, with one-click landlord statements, an agent profit and loss, and payment approvals. Landlord Watch gives landlords a read-only view on WhatsApp or the web, and House to Rent lists vacant units on WhatsApp.",
++  "problem": "Rent tracking, commission, expenses and landlord statements are scattered across notebooks, M-Pesa messages and spreadsheets, so owners, agents and accountants rarely agree on the numbers.",
+   "features": [
+-    "Multiple properties and units",
+-    "Tenant records with phone numbers",
++    "Multi-user teams: owners invite managers, caretakers and accountants, each with the access their role needs",
++    "Agency accounts: a Head Office with branch offices, agents, office admins and accountants",
++    "Built-in accounting: collected rent, agent commission, collection costs and landlord payout from one engine",
++    "One-click landlord statements (transcripts) built from what was actually collected",
++    "Agent dashboard with profit and loss, expenses, other income and CSV export for your accountant",
++    "Payment approvals queue and an audit log of who changed what",
++    "Multiple properties and units, tenant records and arrears tracking",
+     "PDF invoices, including water and power readings",
+     "M-Pesa rent collection, matched to the right invoice",
+     "Automatic tenant messages: SMS first, WhatsApp backup for tenants who opted in",
+-    "Arrears tracking",
++    "Online-first sync: changes push at once online and queue safely offline, newest change wins",
+     "Landlord Watch: landlords of agent-managed properties see rent collected, pending and payable on WhatsApp or the web",
+-    "House to Rent: vacant units listed for people searching by area on WhatsApp, with SMS inquiries to the manager",
+-    "Excel and PDF exports and reports",
+-    "Your own logo on invoices (Business and above)",
+-    "Multi-device cloud sync (Solo and above)",
+-    "Works offline, data stored on your device",
+-    "Web app, Android app and Windows, macOS and Linux desktop apps",
+-    "Lipa Mos Mos: tenants can pay rent a little at a time, and invoices keep an honest record of part-payments"
++    "House to Rent: vacant units listed for people searching by area on WhatsApp",
++    "Lipa Mos Mos: tenants pay rent a little at a time, with honest part-payment records",
++    "Excel and PDF exports, and your own logo on invoices (Business and above)",
++    "Web app, Android app and Windows, macOS and Linux desktop apps"
+   ],
+   "steps": [
+-    "Add a property. Everything saves to your device first, so it works with no signal.",
+-    "Add tenants to units, with their phone numbers for invoices and messages.",
+-    "Generate invoices in a few taps, each with a downloadable PDF.",
+-    "Tenants pay by M-Pesa and payments are matched to the invoice automatically.",
+-    "Invoice, payment and overdue messages go out by SMS, with WhatsApp as backup."
++    "Add a property and its units. Everything saves to your device first, so it works with no signal.",
++    "Invite your team: managers, caretakers, agents and accountants, or set up a Head Office with branch offices.",
++    "Add tenants and generate invoices in a few taps, each with a downloadable PDF.",
++    "Tenants pay by M-Pesa and payments are matched to the invoice and recorded in the accounts.",
++    "Build the landlord statement in one click, review approvals and track your profit and loss.",
++    "Tenants get SMS reminders with WhatsApp as backup, and landlords follow rent in Landlord Watch."
+   ],
+   "facts": [
+     {
+@@ -40,8 +43,16 @@
+       "value": "Web, Android, Windows, macOS, Linux"
+     },
+     {
+-      "label": "Offline",
+-      "value": "Data stored on your device first"
++      "label": "Teams",
++      "value": "Owner, manager, caretaker, agent, office admin and accountant roles"
++    },
++    {
++      "label": "Agencies",
++      "value": "Head Office and branch offices from Professional"
++    },
++    {
++      "label": "Accounting",
++      "value": "Commission, collection costs and landlord statements built in"
+     },
+     {
+       "label": "Free trial",
+@@ -71,20 +82,6 @@
+       "highlight": false,
+       "tag": ""
+     },
+-    {
+-      "name": "Starter",
+-      "price": "KES 700",
+-      "per": "/ month",
+-      "description": "For a landlord with a handful of properties.",
+-      "features": [
+-        "Up to 3 properties, 30 tenants",
+-        "Invoice generation",
+-        "Basic reports",
+-        "Light footer branding"
+-      ],
+-      "highlight": false,
+-      "tag": ""
+-    },
+     {
+       "name": "Solo Property Enterprise",
+       "price": "KES 299",
+@@ -103,12 +100,12 @@
+       "name": "Business",
+       "price": "KES 1,900",
+       "per": "/ month",
+-      "description": "Your logo and priority support for a growing portfolio.",
++      "description": "Your logo, a small team and priority support for a growing portfolio.",
+       "features": [
+         "Up to 9 properties, 126 tenants",
++        "Up to 3 team members: managers and caretakers",
+         "Your logo, no Plot Yangu branding",
+-        "Excel and PDF export",
+-        "Arrears tracking",
++        "Excel and PDF export, arrears tracking",
+         "Multi-device cloud sync"
+       ],
+       "highlight": false,
+@@ -118,11 +115,12 @@
+       "name": "Professional",
+       "price": "KES 3,400",
+       "per": "/ month",
+-      "description": "Larger portfolios that need advanced reporting.",
++      "description": "Larger portfolios and your first agency office.",
+       "features": [
+         "Up to 16 properties, 300 tenants",
+-        "Automatic tenant notifications",
+-        "Advanced reports",
++        "Up to 10 team members",
++        "Agency accounts: 1 branch office and 10 agents",
++        "Automatic tenant notifications and advanced reports",
+         "Priority email and WhatsApp"
+       ],
+       "highlight": true,
+@@ -132,23 +130,37 @@
+       "name": "Enterprise",
+       "price": "KES 5,600",
+       "per": "/ month",
+-      "description": "Unlimited properties with full white-label invoices.",
++      "description": "Unlimited properties for agencies, with full white-label invoices.",
+       "features": [
+-        "Unlimited properties and tenants",
+-        "Full white-label invoices",
+-        "Bulk invoice sending",
+-        "Advanced analytics and team access",
++        "Unlimited properties, up to 1,000 tenants",
++        "Agency accounts: 3 branch offices, 50 agents, 2 accountants",
++        "Full white-label invoices and bulk sending",
++        "Advanced analytics",
+         "Phone and WhatsApp support"
+       ],
+       "highlight": false,
+       "tag": ""
++    },
++    {
++      "name": "Custom",
++      "price": "Let's talk",
++      "per": "",
++      "description": "For agencies that need more offices, agents or accountants than Enterprise.",
++      "features": [
++        "Offices, agents and accountants sized to your agency",
++        "Head Office and branch-office dashboards",
++        "Accountant access with Head Office reporting",
++        "Tenant limit set with you"
++      ],
++      "highlight": false,
++      "tag": "For large agencies"
+     }
+   ],
+-  "priceNote": "New accounts get 3 months of Business free, no card needed. Pay by M-Pesa. Tenant SMS credits are bought separately and get cheaper on higher plans: KES 0.75 on Free and Starter, 0.70 on Solo, 0.60 on Business, 0.50 on Professional and 0.40 on Enterprise.",
+-  "priceSummary": "Six plans from free to KES 5,600 a month. See the plans above.",
++  "priceNote": "New accounts get 3 months of Business free, no card needed. Pay by M-Pesa. Rent paid through the platform carries a small collection fee that falls on higher plans, and it comes out of the agent's commission, never the landlord's statement. Tenant SMS credits are bought separately and get cheaper on higher plans: KES 0.75 on Free, 0.70 on Solo, 0.60 on Business, 0.50 on Professional and 0.40 on Enterprise.",
++  "priceSummary": "Six plans from free to KES 5,600 a month, plus a Custom plan for large agencies.",
+   "ctaLabel": "Open Plot Yangu",
+   "ctaSecondary": "View pricing",
+-  "connects": "Tenants pay rent through Samuhia Payments, and approved Samuhia Desk agents can support landlords and collect rent on their behalf. Landlord Watch and House to Rent extend Plot Yangu to landlords and house hunters on WhatsApp, and Lipa Mos Mos lets tenants pay rent a little at a time.",
++  "connects": "Tenants pay rent through Samuhia Payments, and the platform's collection costs flow straight into Plot Yangu's accounting. Approved Samuhia Desk agents can support landlords and collect rent on their behalf. Landlord Watch and House to Rent extend Plot Yangu to landlords and house hunters on WhatsApp, and Lipa Mos Mos lets tenants pay rent a little at a time.",
+   "related": [
+     "payments",
+     "desk"
+@@ -157,15 +169,27 @@
+   "faq": [
+     {
+       "q": "Who is Plot Yangu for?",
+-      "a": "Landlords and property agents in Kenya, including managers and caretakers."
++      "a": "Landlords, property agencies and their teams in Kenya: owners, managers, caretakers, agents, office admins and accountants."
+     },
+     {
+-      "q": "Does Plot Yangu work offline?",
+-      "a": "Yes. Properties, tenants and invoices are stored on your device first. On Solo and above, data also syncs across your devices when you are online."
++      "q": "Can my team use Plot Yangu together?",
++      "a": "Yes. Owners invite managers and caretakers (up to 3 on Business and 10 on Professional), and each person sees what their role allows. Agencies on Professional and above add branch offices and agents, and Enterprise adds accountants."
++    },
++    {
++      "q": "Does Plot Yangu do accounting?",
++      "a": "Yes. It counts rent only when it is collected, calculates agent commission on rent collected, deducts agreed costs and shows what is owed to the landlord. Landlord statements build in one click, and agents get a profit and loss, expenses, other income and a CSV export for their accountant."
++    },
++    {
++      "q": "Who pays the M-Pesa and platform fees?",
++      "a": "Collection costs for payments made through the platform come out of the agent's commission. They never appear on the landlord's statement, so the landlord is owed rent less commission and agreed costs."
+     },
+     {
+       "q": "What does the free trial include?",
+-      "a": "New accounts get 3 months of Business free, with no card needed: cloud sync, your logo on invoices, arrears tracking and Excel and PDF export."
++      "a": "New accounts get 3 months of Business free, with no card needed: cloud sync, your logo on invoices, arrears tracking, a small team and Excel and PDF export."
++    },
++    {
++      "q": "Does Plot Yangu work offline?",
++      "a": "Yes. Properties, tenants and invoices are stored on your device first. On Solo and above, data also syncs across your devices when you are online."
+     },
+     {
+       "q": "Does it notify tenants automatically?",
+@@ -207,7 +231,8 @@
+       "Tenants",
+       "Invoices",
+       "Payments",
+-      "Summaries",
++      "Accounting",
++      "Team",
+       "SMS"
+     ],
+     "mockKpis": [
+diff --git a/src/content/site.json b/src/content/site.json
+index ba144e1..4e2bdb0 100644
+--- a/src/content/site.json
++++ b/src/content/site.json
+@@ -4,7 +4,7 @@
+   "url": "https://samuhia.co.ke",
+   "tagline": "Technology That Moves Business Forward",
+   "description": "SAMUHIA is a Kenyan technology company building practical digital products for businesses, communities and institutions, including property management, school administration, payments and digital services.",
+-  "shortDescription": "Practical digital products for businesses, communities and institutions. Built in Kenya.",
++  "shortDescription": "Plot Yangu property management for Kenya, plus payments, chama and school tools. Built in Kenya.",
+   "lang": "en",
+   "locale": "en_KE",
+   "foundingYear": 2023,
+diff --git a/src/pages/home.js b/src/pages/home.js
+index d829a75..c8511fc 100644
+--- a/src/pages/home.js
++++ b/src/pages/home.js
+@@ -25,6 +25,14 @@ export const homePage = () => {
+ </section>
+ <div class="strip"><div class="wrap"><ul>${stats}</ul></div></div>
+ 
++<section aria-labelledby="flagship-title">
++  <div class="wrap">
++    <div class="head"><p class="eyebrow">${esc(h.flagship.eyebrow)}</p><h2 id="flagship-title">${esc(h.flagship.title)}</h2><p class="lead">${esc(h.flagship.lead)}</p></div>
++    <div class="grid g3">${each(h.flagship.items, (f) => `<article class="card" data-reveal style="--c:#7A3E8E"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></article>`)}</div>
++    <div class="row" style="margin-top:24px"><a class="btn pri" href="${esc(h.flagship.cta.href)}">${esc(h.flagship.cta.label)}</a><a class="btn" href="${esc(h.flagship.cta2.href)}">${esc(h.flagship.cta2.label)}</a></div>
++  </div>
++</section>
++
+ <section aria-labelledby="products-title">
+   <div class="wrap">
+     <div class="head"><p class="eyebrow">${esc(h.intro.eyebrow)}</p><h2 id="products-title">${esc(h.intro.title)}</h2><p class="lead">${esc(h.intro.lead)}</p></div>
