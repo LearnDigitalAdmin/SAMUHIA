@@ -356,7 +356,8 @@
     ],
     "relatedFeatures": [
       "landlord-watch",
-      "house-to-rent"
+      "house-to-rent",
+      "lipa-mdogo-mdogo"
     ],
     "faq": [
       {
@@ -398,6 +399,147 @@
       {
         "q": "Is Lipa Mos Mos available in Kiswahili?",
         "a": "Yes. On WhatsApp you can choose English or Kiswahili, and the reminders and updates use simple, polite language in both."
+      }
+    ],
+    "botTitle": "Use Lipa Mos Mos on WhatsApp",
+    "botText": "Message the SAMUHIA WhatsApp bot on +254 101 716 473, choose Pay Rent, find your tenant record and pick Lipa Mos Mos."
+  },
+  {
+    "order": 4,
+    "slug": "lipa-mdogo-mdogo",
+    "name": "Lipa Mdogo Mdogo",
+    "product": "plot-yangu",
+    "kicker": "Plot Yangu feature · WhatsApp, web and Samuhia Desk",
+    "seoTitle": "Lipa Mdogo Mdogo: Pay Rent in Small Amounts | SAMUHIA",
+    "description": "Pay rent in small amounts, from KES 10, whenever you can. With Lipa Mdogo Mdogo your landlord gets the full rent on the due date. Set up with a Desk agent.",
+    "cardDescription": "Pay rent in small amounts whenever you can, and your landlord receives the full rent on the due date.",
+    "title": "Lipa Mdogo Mdogo",
+    "lead": "Not everyone earns on rent day. Lipa Mdogo Mdogo lets a tenant put money towards rent in small amounts, from KES 10, whenever they have it, and watch the balance fall. The landlord receives the full rent on the due date. A Samuhia Desk agent can set it up with you.",
+    "audience": "Tenants with irregular income, landlords who want rent on time, and Samuhia Desk agents who help tenants get set up",
+    "serviceType": "Rent savings and instalment payments",
+    "channels": [
+      "WhatsApp",
+      "Web",
+      "Samuhia Desk"
+    ],
+    "ctaLabel": "Open Samuhia Payments",
+    "ctaHref": "https://pay.samuhia.co.ke",
+    "ctaSecondaryLabel": "Talk to us about Lipa Mdogo Mdogo",
+    "ctaSecondaryHref": "/contact/",
+    "problem": "Many tenants earn a little each day, not a lump sum each month. Rent day arrives before the money has. Lipa Mdogo Mdogo lets them set money aside for rent as they earn it, in amounts that fit, and gives landlords certainty that rent will arrive.",
+    "capabilitiesTitle": "What a tenant can do",
+    "capabilities": [
+      "Pay towards rent in small amounts, from KES 10, whenever it suits",
+      "See what is paid, what is left and when the landlord is paid",
+      "Pay by M-Pesa prompt from WhatsApp or the web",
+      "Be set up by a Samuhia Desk agent who explains it and helps you start",
+      "Get short SMS updates on progress",
+      "Use it in English or Kiswahili on WhatsApp"
+    ],
+    "steps": [
+      "A Samuhia Desk agent sets up your rent plan with you, using your landlord's details.",
+      "You confirm the plan with a one-time code sent to your phone.",
+      "You pay towards your rent in small amounts, whenever you can, by M-Pesa.",
+      "Your progress updates after every payment.",
+      "On the due date your landlord receives the full rent."
+    ],
+    "safeguards": {
+      "title": "Clear and protected",
+      "items": [
+        "You confirm your plan yourself with a one-time code before anything starts.",
+        "You see what you will pay before you confirm each payment.",
+        "Landlords are paid only to their own verified payout account.",
+        "Every payment is checked before it counts towards your rent.",
+        "Reminders are friendly and infrequent."
+      ]
+    },
+    "audiences": [
+      {
+        "id": "landlords",
+        "title": "Why landlords like Lipa Mdogo Mdogo",
+        "lead": "Tenants who save a little at a time are tenants who pay.",
+        "items": [
+          "Receive the full rent on the due date",
+          "Fewer late payments and fewer difficult conversations",
+          "No extra work: tenants and desk agents do the setup",
+          "Works alongside Plot Yangu and Landlord Watch"
+        ]
+      },
+      {
+        "id": "agents",
+        "title": "Why Samuhia Desk agents set tenants up",
+        "lead": "Every tenant you help is income that keeps coming.",
+        "items": [
+          "Earn on every instalment your tenants pay, paid straight to your desk",
+          "A completion bonus when a tenant finishes the month's rent on time",
+          "The same for every rank, from your first day as a Clerk",
+          "Estimate your own income with the calculator on the careers page"
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "label": "Where",
+        "value": "WhatsApp, the Samuhia Payments web app and Samuhia Desk"
+      },
+      {
+        "label": "Pay from",
+        "value": "KES 10 at a time"
+      },
+      {
+        "label": "Payment method",
+        "value": "M-Pesa"
+      },
+      {
+        "label": "Landlord is paid",
+        "value": "The full rent, on the due date"
+      },
+      {
+        "label": "Fee",
+        "value": "Shown before every payment"
+      },
+      {
+        "label": "Set up by",
+        "value": "A Samuhia Desk agent"
+      },
+      {
+        "label": "WhatsApp number",
+        "value": "+254 101 716 473"
+      }
+    ],
+    "related": [
+      "plot-yangu",
+      "payments",
+      "desk"
+    ],
+    "relatedFeatures": [
+      "lipa-mos-mos",
+      "landlord-watch"
+    ],
+    "faq": [
+      {
+        "q": "What is Lipa Mdogo Mdogo?",
+        "a": "Lipa Mdogo Mdogo is a SAMUHIA feature that lets tenants pay towards their rent in small amounts, from KES 10, whenever they can. The landlord receives the full rent on the due date."
+      },
+      {
+        "q": "How is it different from Lipa Mos Mos?",
+        "a": "With Lipa Mos Mos the tenant pays rent in regular instalments and the landlord or agent is paid as it adds up. With Lipa Mdogo Mdogo a Samuhia Desk agent sets the plan up with you, you pay any amount whenever you can, and your landlord receives the full rent on the due date."
+      },
+      {
+        "q": "Can I pay my rent a little at a time in Kenya?",
+        "a": "Yes. Ask a Samuhia Desk agent to set up Lipa Mdogo Mdogo with you, confirm with the code sent to your phone, then pay by M-Pesa in amounts that suit you."
+      },
+      {
+        "q": "Is there a fee?",
+        "a": "A small service fee is added to each payment. You see the total before you confirm, and your rent is credited with exactly the amount you chose."
+      },
+      {
+        "q": "Can I earn by helping tenants use Lipa Mdogo Mdogo?",
+        "a": "Yes. Approved Samuhia Desk agents earn on every instalment their tenants pay. See projected income and try the calculator on the careers page."
+      },
+      {
+        "q": "Is my money safe?",
+        "a": "You confirm your plan with a one-time code, you see what you will pay before every payment, and landlords are paid only to their own verified payout account."
       }
     ],
     "botTitle": "Use Lipa Mos Mos on WhatsApp",

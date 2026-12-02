@@ -124,6 +124,10 @@
     {
       "q": "Is there a SAMUHIA WhatsApp number?",
       "a": "Yes. The SAMUHIA WhatsApp bot is on +254 101 716 473. Message it to pay rent, get a rent invoice, open My Chama, use Landlord Watch or search House to Rent, in English or Kiswahili. To reach the SAMUHIA team directly, use the details on the Contact page."
+    },
+    {
+      "q": "Can I earn with SAMUHIA?",
+      "a": "Yes. Samuhia Desk is our agent programme. Approved agents help chamas, schools and landlords go digital and earn commission, including on rent paid in small amounts through Lipa Mdogo Mdogo. Income is not guaranteed. Projected figures and a calculator are on the careers page."
     }
   ],
   "description": "SAMUHIA is a Kenyan technology company building practical digital products for property management, schools, chamas, payments and small businesses.",

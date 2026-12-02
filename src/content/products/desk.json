@@ -27,7 +27,8 @@
     "Invite new agents to your team. Every application still needs Samuhia approval",
     "Monthly incentives for finding customers who pay, keeping them active and supporting them well",
     "SMS alert with an income snapshot when a customer's payment reaches you",
-    "One desk per person, checked by ID and a Safaricom phone number"
+    "One desk per person, checked by ID and a Safaricom phone number",
+    "Lipa Mdogo Mdogo: set up tenants who pay rent in small amounts and earn on every instalment, paid straight to your desk"
   ],
   "steps": [
     "An agent applies with their name, Safaricom number, ID number and ward, uploads ID documents and sets a payout account.",
@@ -66,7 +67,7 @@
   "connects": "Desk works across MyChama, MyRegister and Plot Yangu, and every charge runs through Samuhia Payments.",
   "careersCta": {
     "title": "Earn as a Samuhia Desk agent",
-    "text": "Choose a Clerk, Senior, Chama, School or Property path. See real KES estimates for every plan and service before you apply.",
+    "text": "Choose a Clerk, Senior, Chama, School or Property path. See KES estimates, projected rent-instalment income and an income calculator before you apply.",
     "label": "View desk careers",
     "href": "/careers/"
   },
@@ -93,6 +94,10 @@
     {
       "q": "Can I become a desk agent?",
       "a": "Yes. Apply in the app, upload your documents and complete Samuhia's training. Desk agents are independent and commission-based, with no salary or guaranteed income."
+    },
+    {
+      "q": "Can I earn from rent instalments?",
+      "a": "Yes. Set tenants up on Lipa Mdogo Mdogo and earn on every instalment they pay, plus a bonus when they finish the month's rent on time. Projected income and a calculator are on the careers page. Income is not guaranteed."
     }
   ],
   "presentation": {

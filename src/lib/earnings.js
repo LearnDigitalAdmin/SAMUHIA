@@ -38,6 +38,30 @@ export const manualEntryPrice = (records) => {
 
 export const rentMax = () => floor((A().rentTakeCapKes * A().rentDeskSharePct) / 100);
 
+// ---- Lipa Mdogo Mdogo (rent instalments). Paid straight to the desk that set the tenant up: the same on every rank.
+// careers.json holds only the EFFECTIVE desk rate per instalment size (basis points of the instalment), never the fee mechanics.
+const LX = () => careers.assumptions.lmmx;
+export const LMMX_FREQUENCIES = ['daily', 'weekly', 'biweekly'];
+
+/** Effective desk rate (bps of the instalment) for an instalment of `creditKes`. */
+export const lmmxDeskBps = (creditKes) => {
+  let bps = LX().tiers[0].deskBps;
+  for (const t of LX().tiers) if (creditKes >= t.fromKes) bps = t.deskBps;
+  return bps;
+};
+
+/**
+ * Projected desk income per tenant per month, whole KES, rounded down. MUST stay identical to the calculator in src/scripts/main.js.
+ * The tenant pays `rentKes` a month in equal instalments; `completionPct` of tenants finish the full rent by the due date (bonus).
+ */
+export const lmmxTenantMonthly = ({ rentKes, freq, completionPct = LX().completionRatePct }) => {
+  const n = LX().perMonth[freq];
+  const credit = Math.max(LX().minCreditKes, Math.floor(rentKes / n));
+  const perInstalmentMinor = Math.floor((credit * lmmxDeskBps(credit)) / 100);
+  const bonusMinor = n >= 2 ? Math.floor((LX().completionBonusKes * 100 * completionPct) / 100) : 0;
+  return floor((n * perInstalmentMinor + bonusMinor) / 100);
+};
+
 /** Paid plans of a product with Clerk / Senior earnings per account per month. */
 export const planEarnings = (slug) =>
   productBySlug(slug)
@@ -62,6 +86,11 @@ export const scenarioLine = (line, rank) => {
       return { label: `${line.count} Excel ${line.count === 1 ? 'import' : 'imports'}`, amount: serviceNet(A().importPriceKes) * line.count };
     case 'sms':
       return { label: `${line.count} SMS top-up${line.count === 1 ? '' : 's'} of ${kes(line.topUpKes)}`, amount: smsShare(line.topUpKes, line.rate) * line.count };
+    case 'lmmx':
+      return {
+        label: `${line.count} rent-instalment ${line.count === 1 ? 'tenant' : 'tenants'} paying ${kes(line.rentKes)} rent ${line.freq === 'biweekly' ? 'every two weeks' : line.freq}`,
+        amount: lmmxTenantMonthly({ rentKes: line.rentKes, freq: line.freq }) * line.count,
+      };
     case 'bonus':
       return { label: 'Milestone bonus, once per 10 retained paying accounts', amount: A().milestone.bonusKes * line.blocks };
     default:
@@ -110,12 +139,36 @@ export const tokens = () => {
     rentMax: kes(rentMax()),
     rentCap: kes(A().rentTakeCapKes),
     rentDeskPct: A().rentDeskSharePct,
+    lmmxRent: kes(LX().example.rentKes),
+    lmmxWeekly: kes(lmmxTenantMonthly({ rentKes: LX().example.rentKes, freq: 'weekly' })),
+    lmmxDaily: kes(lmmxTenantMonthly({ rentKes: LX().example.rentKes, freq: 'daily' })),
+    lmmxBonus: kes(LX().completionBonusKes),
+    lmmxCompletion: LX().completionRatePct,
+    lmmxMinCredit: kes(LX().minCreditKes),
     bonus: kes(A().milestone.bonusKes),
     bonusBlock: A().milestone.blockSize,
     bonusCap: kes(A().milestone.lifetimeCapKes),
     bonusMonths: A().milestone.minPaidMonths,
   };
 };
+
+/** Everything the browser calculator needs. Only effective rates and public prices: no fee mechanics. */
+export const calculatorConfig = () => ({
+  lmmx: {
+    tiers: LX().tiers,
+    perMonth: LX().perMonth,
+    minCredit: LX().minCreditKes,
+    bonus: LX().completionBonusKes,
+    rentMin: LX().rentMinKes,
+    rentMax: LX().rentMaxKes,
+    defaults: { tenants: LX().defaults.tenants, rent: LX().example.rentKes, freq: 'weekly', completion: LX().completionRatePct },
+  },
+  plans: {
+    mychama: planEarnings('mychama').map((p) => ({ name: p.name, price: p.price, clerk: p.clerk, senior: p.senior })),
+    pms: planEarnings('plot-yangu').map((p) => ({ name: p.name, price: p.price, clerk: p.clerk, senior: p.senior })),
+  },
+  job: { net: serviceNet(A().importPriceKes) },
+});
 
 let cache;
 /** Replace {{token}} placeholders; unknown tokens fail the build (no silent blanks). */

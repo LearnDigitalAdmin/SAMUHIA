@@ -22,7 +22,7 @@ export const organization = () => ({
   address: { '@type': 'PostalAddress', addressCountry: site.countryCode },
   areaServed: { '@type': 'Country', name: site.countryName },
   contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: site.email, telephone: site.phone, areaServed: site.countryCode, availableLanguage: ['English', 'Swahili'] }, { '@type': 'ContactPoint', name: bot.name, contactType: 'customer support', telephone: bot.phone, url: bot.url, areaServed: site.countryCode, availableLanguage: ['English', 'Swahili'] }],
-  knowsAbout: ['Property management software', 'School attendance software', 'Chama and group savings management', 'Mobile money payments', 'Digital services for small businesses', 'Landlord rent reporting for agent-managed properties', 'Rental listings and vacant unit search on WhatsApp'],
+  knowsAbout: ['Property management software', 'School attendance software', 'Chama and group savings management', 'Mobile money payments', 'Digital services for small businesses', 'Landlord rent reporting for agent-managed properties', 'Rental listings and vacant unit search on WhatsApp', 'Paying rent in instalments in Kenya (Lipa Mos Mos, Lipa Mdogo Mdogo)', 'Commission-based agent network for digital services'],
   ...(site.social.length ? { sameAs: site.social.map((s) => s.url) } : {}),
 });
 

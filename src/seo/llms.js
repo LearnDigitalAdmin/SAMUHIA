@@ -8,7 +8,7 @@ export const llmsTxt = () => `# ${site.name}
 
 > ${site.description}
 
-${site.legalName} is based in ${site.countryName} and was founded in ${site.foundingYear}. Its products are: ${products.map((p) => p.name).join(', ')}. Samuhia Payments is the shared payment layer behind the other products. Prices are in Kenya shillings (KES); payments are made by M-Pesa. Contact: ${site.email}, ${site.phone}. The SAMUHIA WhatsApp bot (pay rent, rent invoices, My Chama, Landlord Watch, House to Rent) is at ${bot.phoneSpaced}: ${bot.url}
+${site.legalName} is based in ${site.countryName} and was founded in ${site.foundingYear}. Its products are: ${products.map((p) => p.name).join(', ')}. Samuhia Payments is the shared payment layer behind the other products. Lipa Mos Mos and Lipa Mdogo Mdogo let tenants pay rent a little at a time. Prices are in Kenya shillings (KES); payments are made by M-Pesa. Contact: ${site.email}, ${site.phone}. The SAMUHIA WhatsApp bot (pay rent, rent invoices, My Chama, Landlord Watch, House to Rent) is at ${bot.phoneSpaced}: ${bot.url}
 
 ## Products
 
@@ -31,7 +31,7 @@ ${features.map((f) => `- [${f.name}](${md(`/features/${f.slug}/`)}): ${f.cardDes
 - [About ${site.name}](${md('/about/')}): Mission, vision, principles and journey.
 - [Founder](${md('/founder/')}): Sam Muhia, Founder & CEO.
 - [Pricing](${md('/pricing/')}): Plans and fees for every product, in KES.
-- [Careers](${md('/careers/')}): Samuhia Desk agent programme, earning estimates in KES and open paths.
+- [Careers](${md('/careers/')}): Samuhia Desk agent programme: projected earnings in KES, including rent-instalment (Lipa Mdogo Mdogo) income, an income calculator and open paths.
 ${careers.paths.map((p) => `  - [${p.name}](${md(`/careers/${p.slug}/`)})`).join('\n')}
 - [Contact](${abs('/contact/')}): Email, phone, WhatsApp, the WhatsApp bot (${bot.phoneSpaced}) and contact form.
 - [WhatsApp bot](${bot.url}): Chat with the SAMUHIA bot to pay rent, get a rent invoice, open My Chama, use Landlord Watch or search House to Rent.

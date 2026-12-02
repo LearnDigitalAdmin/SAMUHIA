@@ -471,3 +471,121 @@
     border-bottom:0;
   }
 }
+
+/* ===== INCOME CALCULATOR ===== */
+.cr-calc {
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:18px;
+  margin-top:26px;
+  align-items:start;
+}
+.cr-calc-in {
+  display:grid;
+  gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+}
+.cr-calc fieldset {
+  min-width:0;
+  margin:0;
+  padding:18px;
+  border:1px solid var(--color-border);
+  border-radius:var(--r);
+  background:var(--color-surface);
+  display:grid;
+  gap:14px;
+}
+.cr-calc legend {
+  font-weight:650;
+  padding:0 6px;
+}
+.cr-calc label {
+  display:grid;
+  gap:6px;
+  font-size:.86rem;
+  color:var(--color-muted);
+}
+.cr-calc input,
+.cr-calc select {
+  width:100%;
+  box-sizing:border-box;
+  font:inherit;
+  font-size:1rem;
+  color:var(--color-text);
+  padding:10px 12px;
+  border:1px solid var(--color-border);
+  border-radius:var(--r);
+  background:#fff;
+}
+.cr-calc input:focus-visible,
+.cr-calc select:focus-visible {
+  outline:2px solid var(--color-primary);
+  outline-offset:1px;
+}
+.cr-calc-out {
+  position:sticky;
+  top:84px;
+  background:var(--dark);
+  color:#EDEAE3;
+  border-radius:12px;
+  padding:22px;
+  display:grid;
+  gap:12px;
+}
+.cr-calc-out .cr-k {
+  color:#7FD1B9;
+}
+.cr-big {
+  margin:0;
+  font-size:clamp(1.9rem,5vw,2.8rem);
+  font-weight:650;
+  letter-spacing:-.03em;
+  line-height:1.1;
+  overflow-wrap:anywhere;
+}
+.cr-big small {
+  font-size:.9rem;
+  font-weight:500;
+  color:#B7C0BB;
+  letter-spacing:0;
+}
+.cr-calc-out dl {
+  margin:0;
+  display:grid;
+  gap:8px;
+}
+.cr-calc-out dl div {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-size:.9rem;
+  border-top:1px solid rgba(255,255,255,.12);
+  padding-top:8px;
+}
+.cr-calc-out dt {
+  color:#B7C0BB;
+}
+.cr-calc-out dd {
+  margin:0;
+  font-weight:650;
+  text-align:right;
+}
+.cr-calc-out .cr-goal {
+  color:#B7C0BB;
+}
+.cr-calc-out .cr-goalout {
+  margin:0;
+  font-size:.86rem;
+  color:#DCE3DF;
+}
+.cr-calc-out .btn {
+  text-align:center;
+}
+@media (max-width:860px) {
+  .cr-calc {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .cr-calc-out {
+    position:static;
+  }
+}

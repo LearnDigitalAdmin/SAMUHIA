@@ -1,6 +1,6 @@
 import { esc, each } from '../lib/html.js';
 import { site, careers, productBySlug, abs } from '../lib/data.js';
-import { fill, kes, planEarnings, serviceNet, manualEntryPrice, scenario } from '../lib/earnings.js';
+import { fill, kes, planEarnings, serviceNet, manualEntryPrice, scenario, calculatorConfig, lmmxTenantMonthly, LMMX_FREQUENCIES } from '../lib/earnings.js';
 import { icon } from './brand.js';
 
 const f = (s) => esc(fill(s));
@@ -54,7 +54,58 @@ export const serviceTable = () => {
 };
 
 export const scenarioCards = () =>
-  `<div class="cr-sc">${each(careers.scenarios.map(scenario), (s) => `<article class="cr-card"><span class="cr-k">${s.rank === 'senior' ? 'Senior' : 'Clerk'} · illustrative month</span><h3>${esc(s.name)}</h3><p class="muted">${esc(s.blurb)}</p><ul>${each(s.computed, (l) => `<li><span>${esc(l.label)}</span><b>${kes(l.amount)}</b></li>`)}</ul><div class="cr-tot"><span>About</span><strong>${kes(s.total)}</strong></div></article>`)}</div><p class="muted cr-note">${f(careers.scenarioNote)}</p>`;
+  `<div class="cr-sc">${each(careers.scenarios.map(scenario), (s) => `<article class="cr-card"><span class="cr-k">${s.rank === 'any' ? 'Any rank · projected month' : `${s.rank === 'senior' ? 'Senior' : 'Clerk'} · illustrative month`}</span><h3>${esc(s.name)}</h3><p class="muted">${esc(s.blurb)}</p><ul>${each(s.computed, (l) => `<li><span>${esc(l.label)}</span><b>${kes(l.amount)}</b></li>`)}</ul><div class="cr-tot"><span>About</span><strong>${kes(s.total)}</strong></div></article>`)}</div><p class="muted cr-note">${f(careers.scenarioNote)}</p>`;
+
+const FREQ_LABEL = { daily: 'Daily', weekly: 'Weekly', biweekly: 'Every two weeks' };
+const RENT_STEPS = [3000, 5000, 8000, 15000];
+
+/** Static quick-reference (readable without JS and by crawlers): projected income per tenant per month. */
+export const lmmxQuickTable = () =>
+  `<h3 class="cr-h3">Rent instalments: projected income per tenant, per month</h3><div class="cr-tw"><table class="cr-t"><caption class="sr-only">Projected monthly desk income per Lipa Mdogo Mdogo tenant by rent and how often the tenant pays</caption><thead><tr><th>Tenant's monthly rent</th>${each(LMMX_FREQUENCIES, (q) => `<th>${FREQ_LABEL[q]}</th>`)}</tr></thead><tbody>${each(
+    RENT_STEPS,
+    (rent) => `<tr><th scope="row" data-label="Monthly rent">${kes(rent)}</th>${each(LMMX_FREQUENCIES, (q) => `<td data-label="${FREQ_LABEL[q]}" class="hl"><strong>${kes(lmmxTenantMonthly({ rentKes: rent, freq: q }))}</strong></td>`)}</tr>`
+  )}</tbody></table></div><p class="muted cr-note">Projected, rounded down, for one tenant who pays as shown. Paid straight to the desk that set the tenant up, on every rank. Not a promise of income.</p>`;
+
+/** Responsive income calculator. Server-renders sensible defaults; src/scripts/main.js makes it live. */
+export const incomeCalculator = ({ rank = 'clerk' } = {}) => {
+  const cfg = calculatorConfig();
+  const d = cfg.lmmx.defaults;
+  const opt = (v, label, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(label)}</option>`;
+  const planOpts = (list) => `<option value="-1" selected>None</option>${list.map((p, i) => opt(i, `${p.name} (${kes(p.price)} / month)`, false)).join('')}`;
+  const base = lmmxTenantMonthly({ rentKes: d.rent, freq: d.freq }) * d.tenants;
+  return `<div class="cr-calc" id="calc" data-calc="${esc(JSON.stringify(cfg))}" data-rank="${esc(rank)}">
+  <div class="cr-calc-in">
+    <fieldset><legend>Rent instalments (Lipa Mdogo Mdogo)</legend>
+      <label>Tenants you set up<input type="number" inputmode="numeric" name="tenants" min="0" max="5000" step="1" value="${d.tenants}"></label>
+      <label>Average monthly rent (KES)<input type="number" inputmode="numeric" name="rent" min="${cfg.lmmx.rentMin}" max="${cfg.lmmx.rentMax}" step="500" value="${d.rent}"></label>
+      <label>How tenants pay<select name="freq">${LMMX_FREQUENCIES.map((q) => opt(q, FREQ_LABEL[q], q === d.freq)).join('')}</select></label>
+      <label>Tenants who finish the rent by the due date (%)<input type="number" inputmode="numeric" name="completion" min="0" max="100" step="5" value="${d.completion}"></label>
+    </fieldset>
+    <fieldset><legend>Chamas, landlords and jobs</legend>
+      <label>MyChama paid accounts<input type="number" inputmode="numeric" name="chamas" min="0" max="5000" step="1" value="0"></label>
+      <label>MyChama plan<select name="chamaPlan">${planOpts(cfg.plans.mychama)}</select></label>
+      <label>Plot Yangu paid accounts<input type="number" inputmode="numeric" name="landlords" min="0" max="5000" step="1" value="0"></label>
+      <label>Plot Yangu plan<select name="pmsPlan">${planOpts(cfg.plans.pms)}</select></label>
+      <label>Excel imports a month<input type="number" inputmode="numeric" name="jobs" min="0" max="5000" step="1" value="0"></label>
+      <label>Your rank<select name="rank">${opt('clerk', 'Clerk', rank === 'clerk')}${opt('senior', 'Senior or Lead', rank !== 'clerk')}</select></label>
+    </fieldset>
+  </div>
+  <div class="cr-calc-out" role="status" aria-live="polite">
+    <p class="cr-k">Projected income</p>
+    <p class="cr-big"><span data-out="month">${kes(base)}</span><small> a month</small></p>
+    <dl>
+      <div><dt>A year</dt><dd data-out="year">${kes(base * 12)}</dd></div>
+      <div><dt>From rent instalments</dt><dd data-out="lmmx">${kes(base)}</dd></div>
+      <div><dt>Per tenant, a month</dt><dd data-out="pertenant">${kes(lmmxTenantMonthly({ rentKes: d.rent, freq: d.freq }))}</dd></div>
+      <div><dt>From chamas, landlords and jobs</dt><dd data-out="other">${kes(0)}</dd></div>
+    </dl>
+    <label class="cr-goal">Monthly income you want (KES)<input type="number" inputmode="numeric" name="goal" min="0" step="1000" value="50000"></label>
+    <p class="cr-goalout" data-out="goal">Set a goal to see how many tenants it takes.</p>
+    <a class="btn pri" href="${esc(applyUrl())}" rel="noopener">${esc(careers.hub.applyLabel)}</a>
+  </div>
+</div>
+<p class="muted cr-note">${f(careers.hub.calcNote)}</p>`;
+};
 
 export const journey = () =>
   `<ol class="cr-j">${each(careers.journey, (j, i) => `<li><span class="n">${i + 1}</span><div><strong>${esc(j.title)}</strong><p>${f(j.text)}</p></div></li>`)}</ol>`;

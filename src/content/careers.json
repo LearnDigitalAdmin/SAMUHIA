@@ -54,6 +54,47 @@
       "bonusKes": 2000,
       "lifetimeCapKes": 10000,
       "minPaidMonths": 2
+    },
+    "lmmx": {
+      "note": "Lipa Mdogo Mdogo rent instalments. Effective desk income as basis points of each instalment, by instalment size. Paid straight to the desk that set the tenant up, so it does not depend on rank.",
+      "tiers": [
+        {
+          "fromKes": 10,
+          "deskBps": 300
+        },
+        {
+          "fromKes": 100,
+          "deskBps": 225
+        },
+        {
+          "fromKes": 500,
+          "deskBps": 150
+        },
+        {
+          "fromKes": 2000,
+          "deskBps": 112.5
+        },
+        {
+          "fromKes": 5000,
+          "deskBps": 75
+        }
+      ],
+      "perMonth": {
+        "daily": 30,
+        "weekly": 4,
+        "biweekly": 2
+      },
+      "minCreditKes": 10,
+      "completionBonusKes": 25,
+      "completionRatePct": 70,
+      "rentMinKes": 1000,
+      "rentMaxKes": 150000,
+      "example": {
+        "rentKes": 8000
+      },
+      "defaults": {
+        "tenants": 50
+      }
     }
   },
   "hub": {
@@ -62,7 +103,8 @@
       "Independent, commission-based desks",
       "Paid automatically when the customer pays",
       "Grow from Clerk to Senior to Lead, with monthly incentives for customers who stay",
-      "Pick one path or combine them"
+      "Pick one path or combine them",
+      "Earn on every rent instalment your tenants pay"
     ],
     "stats": [
       {
@@ -80,12 +122,16 @@
       {
         "value": "From {{svcMinNet}}",
         "label": "per completed service job"
+      },
+      {
+        "value": "{{lmmxWeekly}}",
+        "label": "a month, projected, from one tenant paying {{lmmxRent}} rent weekly"
       }
     ],
     "pathsTitle": "Choose your path",
     "pathsLead": "Start as a Clerk, grow into Senior and then Lead, and focus on the customers you know best. Each path has its own page you can share.",
     "earnTitle": "How you earn",
-    "earnLead": "Eight ways to earn. Commission comes from Samuhia's published prices and is split at the moment the customer pays, so there is no invoicing and no waiting for a statement. Team and retention incentives are added up and paid automatically each month.",
+    "earnLead": "Nine ways to earn. Commission comes from Samuhia's published prices and is split at the moment the customer pays, so there is no invoicing and no waiting for a statement. Team and retention incentives are added up and paid automatically each month.",
     "estimatesTitle": "What it could look like",
     "estimatesLead": "Illustrative months built only from current prices. They assume the accounts are already onboarded and paying. They are not promises, and your results depend on the customers you serve.",
     "journeyTitle": "From application to first payout",
@@ -96,7 +142,10 @@
     "otherText": "There are no staff vacancies right now. If you work in software engineering, product, design, operations, support, sales or partnerships, send an expression of interest and we will keep it on file.",
     "applyLabel": "Apply for a desk",
     "secondaryLabel": "See earnings",
-    "applyNote": "Applications are reviewed by Samuhia. Approval, training and activation are required before you can serve customers."
+    "applyNote": "Applications are reviewed by Samuhia. Approval, training and activation are required before you can serve customers.",
+    "calcTitle": "Estimate your income",
+    "calcLead": "Put in your own numbers: how many tenants you set up for rent instalments, the rent they pay, and the chamas, landlords and jobs you support. The calculator shows a projected monthly and yearly income. It is an estimate built from current prices, not a promise.",
+    "calcNote": "Projections round down and assume your tenants and customers keep paying as entered. Real income depends on how many you onboard and keep active."
   },
   "streams": [
     {
@@ -137,6 +186,14 @@
       "what": "Collect rent for Plot Yangu tenants by M-Pesa prompt.",
       "rate": "{{rentDeskPct}}% of Samuhia's fee, which is capped at {{rentCap}} per payment",
       "example": "Up to {{rentMax}} per rent payment you collect.",
+      "status": "Live"
+    },
+    {
+      "key": "lmmx",
+      "name": "Lipa Mdogo Mdogo rent instalments",
+      "what": "Set up tenants who pay rent a little at a time. You earn on every instalment they pay, plus a bonus when the full rent is paid by the due date.",
+      "rate": "A share of the service fee on every instalment, paid straight to your desk. The same on every rank",
+      "example": "About {{lmmxWeekly}} a month from one tenant paying {{lmmxRent}} rent weekly, more if they pay daily. Projected.",
       "status": "Live"
     },
     {
@@ -273,9 +330,54 @@
           "blocks": 1
         }
       ]
+    },
+    {
+      "name": "Rent instalments: starting out",
+      "rank": "any",
+      "blurb": "A desk that sets up its first rent-instalment tenants.",
+      "lines": [
+        {
+          "kind": "lmmx",
+          "count": 20,
+          "rentKes": 6000,
+          "freq": "weekly"
+        }
+      ]
+    },
+    {
+      "name": "Rent instalments: growing",
+      "rank": "any",
+      "blurb": "A desk with a steady base of weekly payers.",
+      "lines": [
+        {
+          "kind": "lmmx",
+          "count": 80,
+          "rentKes": 8000,
+          "freq": "weekly"
+        }
+      ]
+    },
+    {
+      "name": "Rent instalments: full potential",
+      "rank": "any",
+      "blurb": "A busy desk or team with weekly and daily payers. A projection of what a large base could earn, not a typical month.",
+      "lines": [
+        {
+          "kind": "lmmx",
+          "count": 150,
+          "rentKes": 8000,
+          "freq": "weekly"
+        },
+        {
+          "kind": "lmmx",
+          "count": 100,
+          "rentKes": 6000,
+          "freq": "daily"
+        }
+      ]
     }
   ],
-  "scenarioNote": "Figures use a {{feePct}}% payment fee assumption and round down. Streams marked Rolling out may not be active for every account on day one.",
+  "scenarioNote": "Figures use a {{feePct}}% payment fee assumption and round down. Streams marked Rolling out may not be active for every account on day one. Rent-instalment months are projections: they assume tenants keep paying and {{lmmxCompletion}}% finish the full rent by the due date.",
   "journey": [
     {
       "title": "Apply",
@@ -313,6 +415,7 @@
     "One person, one desk: your ID number, phone number and email can belong to only one desk, and phone numbers must be Safaricom.",
     "Places in each ward and constituency are limited, and ranks are set by Samuhia after review.",
     "Team and incentive earnings follow your desk agreement. They can be adjusted or withheld when customers are refunded or the rules are broken.",
+    "Lipa Mdogo Mdogo earnings go to the desk that set the tenant up, only after the tenant has confirmed the setup and paid. Projections assume tenants keep paying and are not promises.",
     "Estimates on this site assume a {{feePct}}% payment fee. The actual fee is set by Paystack, and prices can change."
   ],
   "faq": [
@@ -322,7 +425,15 @@
     },
     {
       "q": "How much can a desk agent earn?",
-      "a": "It depends on how many customers you support. A completed Excel import earns about {{importNet}}, and a paid MyChama plan earns from {{chamaMinClerk}} to {{chamaMaxSenior}} per chama per month. Illustrative months are on this page, and they are estimates, not promises."
+      "a": "It depends on how many customers you support. A completed Excel import earns about {{importNet}}, and a paid MyChama plan earns from {{chamaMinClerk}} to {{chamaMaxSenior}} per chama per month. Rent-instalment income is shown on this page too. Illustrative months and a calculator are included, and they are estimates, not promises."
+    },
+    {
+      "q": "What is Lipa Mdogo Mdogo and how do desks earn from it?",
+      "a": "Lipa Mdogo Mdogo lets a tenant pay rent a little at a time, from {{lmmxMinCredit}}, whenever they can, while the landlord receives the full rent on the due date. As the desk that sets a tenant up, you earn a share of the service fee on every instalment, paid straight to your desk, plus a {{lmmxBonus}} bonus when the tenant completes the month's rent on time. Your rank does not change this."
+    },
+    {
+      "q": "How accurate is the income calculator?",
+      "a": "It is a projection, not a promise. It uses current prices, rounds down and assumes your tenants and customers keep paying as you enter. What you really earn depends on how many you onboard and keep active."
     },
     {
       "q": "When and how am I paid?",
@@ -386,6 +497,7 @@
         "sms",
         "pms",
         "rent",
+        "lmmx",
         "bonus",
         "network"
       ],
@@ -405,7 +517,8 @@
           "q": "How much does a Clerk earn per chama?",
           "a": "On MyChama plans, a Clerk earns from {{chamaMinClerk}} per chama per month on the Starter plan, rising with the chama's plan."
         }
-      ]
+      ],
+      "calculator": true
     },
     {
       "slug": "desk-senior",
@@ -434,6 +547,7 @@
         "sms",
         "pms",
         "rent",
+        "lmmx",
         "bonus",
         "support",
         "network"
@@ -458,7 +572,8 @@
           "q": "Can a Senior Desk invite other agents?",
           "a": "Yes. Seniors can invite new Clerks to join their team, and Clerks who use a Senior's code join that team. Every application still needs Samuhia's approval."
         }
-      ]
+      ],
+      "calculator": true
     },
     {
       "slug": "desk-lead",
@@ -488,6 +603,7 @@
         "sms",
         "pms",
         "rent",
+        "lmmx",
         "bonus",
         "support",
         "network"
@@ -508,7 +624,8 @@
           "q": "Can I earn from my team?",
           "a": "Yes. Leads earn a team share on the paying, retained customers of the Seniors and Clerks in their team. It is added by Samuhia, so it does not reduce your team's pay. Terms are shared when you are approved."
         }
-      ]
+      ],
+      "calculator": true
     },
     {
       "slug": "chama-desk",
@@ -604,10 +721,10 @@
       "name": "Property Desk",
       "short": "Help landlords and agents run on Plot Yangu.",
       "seoTitle": "Property Desk — Earn Supporting Landlords | Samuhia",
-      "description": "Support landlords on Plot Yangu as a Samuhia Desk agent. Earn from subscriptions, from {{pmsMinClerk}} to {{pmsMaxSenior}} a month, plus rent collection.",
+      "description": "Property Desk agents earn from Plot Yangu plans, rent collection and Lipa Mdogo Mdogo rent instalments. See projected KES income and try the calculator.",
       "eyebrow": "Path · Focus",
       "headline": "Run a Property Desk.",
-      "lead": "Landlords want tenants listed, invoices sent and rent collected. Earn commission on each paid Plot Yangu plan, from {{pmsMinClerk}} to {{pmsMaxSenior}} per landlord per month, plus up to {{rentMax}} on each rent payment you collect.",
+      "lead": "Landlords want tenants listed, invoices sent and rent collected. Earn commission on each paid Plot Yangu plan, from {{pmsMinClerk}} to {{pmsMaxSenior}} per landlord per month, plus up to {{rentMax}} on each rent payment you collect. Set up tenants on Lipa Mdogo Mdogo and earn on every rent instalment they pay.",
       "forWho": [
         "Caretakers and property agents",
         "Agents with a network of landlords and rental plots",
@@ -622,6 +739,7 @@
       "earns": [
         "pms",
         "rent",
+        "lmmx",
         "sms",
         "services",
         "bonus"
@@ -640,8 +758,13 @@
         {
           "q": "How much do I earn on rent collection?",
           "a": "Up to {{rentMax}} per rent payment, which is {{rentDeskPct}}% of Samuhia's fee on the payment. That fee is capped at {{rentCap}}."
+        },
+        {
+          "q": "How do I earn from Lipa Mdogo Mdogo?",
+          "a": "When you set a tenant up and they confirm, you earn a share of the service fee on every instalment they pay, paid straight to your desk, plus a {{lmmxBonus}} bonus when they finish the month's rent on time. About {{lmmxWeekly}} a month from one tenant paying {{lmmxRent}} weekly (projected)."
         }
-      ]
+      ],
+      "calculator": true
     }
   ]
 }

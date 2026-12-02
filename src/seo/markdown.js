@@ -2,7 +2,7 @@
 // Written for LLM ingestion: dense, factual, no navigation chrome.
 import { site, bot, home, about, founder, pages, products, solutions, features, productBySlug, abs, careers, leads } from '../lib/data.js';
 import { leadFaq, leadProduct, leadWhatsappUrl } from '../lib/leads.js';
-import { fill, kes, planEarnings, scenario, serviceNet, manualEntryPrice } from '../lib/earnings.js';
+import { fill, kes, planEarnings, scenario, serviceNet, manualEntryPrice, lmmxTenantMonthly, LMMX_FREQUENCIES } from '../lib/earnings.js';
 
 const list = (items) => items.map((x) => `- ${x}`).join('\n');
 const nl = (...parts) => parts.filter((p) => p !== '' && p != null).join('\n\n') + '\n';
@@ -105,6 +105,13 @@ const servicesMd = () =>
     })
     .join('\n');
 
+const lmmxMd = () =>
+  `### Rent instalments (Lipa Mdogo Mdogo): projected income per tenant per month\nPaid straight to the desk that set the tenant up, on every rank. Projected and rounded down, not a promise.\n` +
+  [3000, 5000, 8000, 15000]
+    .map((rent) => `- Rent ${kes(rent)}: ${LMMX_FREQUENCIES.map((q) => `${q === 'biweekly' ? 'every two weeks' : q} ${kes(lmmxTenantMonthly({ rentKes: rent, freq: q }))}`).join(', ')}`)
+    .join('\n') +
+  `\nCalculator: ${abs('/careers/#calculator')}`;
+
 export const careersMarkdown = () =>
   nl(
     `# ${pages.careers.title}`,
@@ -113,6 +120,7 @@ export const careersMarkdown = () =>
     `## Career paths\n${careers.paths.map((p) => `- [${p.name}](${abs(`/careers/${p.slug}/`)}): ${fill(p.short)}`).join('\n')}`,
     `## How you earn\n${streamsMd()}`,
     servicesMd(),
+    lmmxMd(),
     `## Illustrative months\n${careers.scenarios.map(scenario).map((s) => `### ${s.name} (${s.rank})\n${s.computed.map((l) => `- ${l.label}: ${kes(l.amount)}`).join('\n')}\n- Total: about ${kes(s.total)}`).join('\n\n')}\n\n${fill(careers.scenarioNote)}`,
     `## From application to first payout\n${careers.journey.map((j, i) => `${i + 1}. **${j.title}:** ${fill(j.text)}`).join('\n')}`,
     `## Rules\n${list(careers.rules.map(fill))}`,
@@ -131,6 +139,7 @@ export const careerPathMarkdown = (p) =>
     `## What you can earn\n${fill(p.callout)}\n\n${streamsMd(p.earns)}`,
     ...(p.tables || []).map(plansMd),
     p.earns.includes('services') ? servicesMd() : '',
+    p.earns.includes('lmmx') ? lmmxMd() : '',
     `## Questions\n${p.faq.map((q) => `### ${fill(q.q)}\n${fill(q.a)}`).join('\n\n')}`,
     `**Page:** ${abs(`/careers/${p.slug}/`)}  \n**Apply:** ${productBySlug('desk').appUrl}`,
   );

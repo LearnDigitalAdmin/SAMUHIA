@@ -1,0 +1,1034 @@
+diff --git a/src/components/careers.js b/src/components/careers.js
+index 28a7dd3..06c1a29 100644
+--- a/src/components/careers.js
++++ b/src/components/careers.js
+@@ -1,6 +1,6 @@
+ import { esc, each } from '../lib/html.js';
+ import { site, careers, productBySlug, abs } from '../lib/data.js';
+-import { fill, kes, planEarnings, serviceNet, manualEntryPrice, scenario } from '../lib/earnings.js';
++import { fill, kes, planEarnings, serviceNet, manualEntryPrice, scenario, calculatorConfig, lmmxTenantMonthly, LMMX_FREQUENCIES } from '../lib/earnings.js';
+ import { icon } from './brand.js';
+ 
+ const f = (s) => esc(fill(s));
+@@ -54,7 +54,58 @@ export const serviceTable = () => {
+ };
+ 
+ export const scenarioCards = () =>
+-  `<div class="cr-sc">${each(careers.scenarios.map(scenario), (s) => `<article class="cr-card"><span class="cr-k">${s.rank === 'senior' ? 'Senior' : 'Clerk'} · illustrative month</span><h3>${esc(s.name)}</h3><p class="muted">${esc(s.blurb)}</p><ul>${each(s.computed, (l) => `<li><span>${esc(l.label)}</span><b>${kes(l.amount)}</b></li>`)}</ul><div class="cr-tot"><span>About</span><strong>${kes(s.total)}</strong></div></article>`)}</div><p class="muted cr-note">${f(careers.scenarioNote)}</p>`;
++  `<div class="cr-sc">${each(careers.scenarios.map(scenario), (s) => `<article class="cr-card"><span class="cr-k">${s.rank === 'any' ? 'Any rank · projected month' : `${s.rank === 'senior' ? 'Senior' : 'Clerk'} · illustrative month`}</span><h3>${esc(s.name)}</h3><p class="muted">${esc(s.blurb)}</p><ul>${each(s.computed, (l) => `<li><span>${esc(l.label)}</span><b>${kes(l.amount)}</b></li>`)}</ul><div class="cr-tot"><span>About</span><strong>${kes(s.total)}</strong></div></article>`)}</div><p class="muted cr-note">${f(careers.scenarioNote)}</p>`;
++
++const FREQ_LABEL = { daily: 'Daily', weekly: 'Weekly', biweekly: 'Every two weeks' };
++const RENT_STEPS = [3000, 5000, 8000, 15000];
++
++/** Static quick-reference (readable without JS and by crawlers): projected income per tenant per month. */
++export const lmmxQuickTable = () =>
++  `<h3 class="cr-h3">Rent instalments: projected income per tenant, per month</h3><div class="cr-tw"><table class="cr-t"><caption class="sr-only">Projected monthly desk income per Lipa Mdogo Mdogo tenant by rent and how often the tenant pays</caption><thead><tr><th>Tenant's monthly rent</th>${each(LMMX_FREQUENCIES, (q) => `<th>${FREQ_LABEL[q]}</th>`)}</tr></thead><tbody>${each(
++    RENT_STEPS,
++    (rent) => `<tr><th scope="row" data-label="Monthly rent">${kes(rent)}</th>${each(LMMX_FREQUENCIES, (q) => `<td data-label="${FREQ_LABEL[q]}" class="hl"><strong>${kes(lmmxTenantMonthly({ rentKes: rent, freq: q }))}</strong></td>`)}</tr>`
++  )}</tbody></table></div><p class="muted cr-note">Projected, rounded down, for one tenant who pays as shown. Paid straight to the desk that set the tenant up, on every rank. Not a promise of income.</p>`;
++
++/** Responsive income calculator. Server-renders sensible defaults; src/scripts/main.js makes it live. */
++export const incomeCalculator = ({ rank = 'clerk' } = {}) => {
++  const cfg = calculatorConfig();
++  const d = cfg.lmmx.defaults;
++  const opt = (v, label, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(label)}</option>`;
++  const planOpts = (list) => `<option value="-1" selected>None</option>${list.map((p, i) => opt(i, `${p.name} (${kes(p.price)} / month)`, false)).join('')}`;
++  const base = lmmxTenantMonthly({ rentKes: d.rent, freq: d.freq }) * d.tenants;
++  return `<div class="cr-calc" id="calc" data-calc="${esc(JSON.stringify(cfg))}" data-rank="${esc(rank)}">
++  <div class="cr-calc-in">
++    <fieldset><legend>Rent instalments (Lipa Mdogo Mdogo)</legend>
++      <label>Tenants you set up<input type="number" inputmode="numeric" name="tenants" min="0" max="5000" step="1" value="${d.tenants}"></label>
++      <label>Average monthly rent (KES)<input type="number" inputmode="numeric" name="rent" min="${cfg.lmmx.rentMin}" max="${cfg.lmmx.rentMax}" step="500" value="${d.rent}"></label>
++      <label>How tenants pay<select name="freq">${LMMX_FREQUENCIES.map((q) => opt(q, FREQ_LABEL[q], q === d.freq)).join('')}</select></label>
++      <label>Tenants who finish the rent by the due date (%)<input type="number" inputmode="numeric" name="completion" min="0" max="100" step="5" value="${d.completion}"></label>
++    </fieldset>
++    <fieldset><legend>Chamas, landlords and jobs</legend>
++      <label>MyChama paid accounts<input type="number" inputmode="numeric" name="chamas" min="0" max="5000" step="1" value="0"></label>
++      <label>MyChama plan<select name="chamaPlan">${planOpts(cfg.plans.mychama)}</select></label>
++      <label>Plot Yangu paid accounts<input type="number" inputmode="numeric" name="landlords" min="0" max="5000" step="1" value="0"></label>
++      <label>Plot Yangu plan<select name="pmsPlan">${planOpts(cfg.plans.pms)}</select></label>
++      <label>Excel imports a month<input type="number" inputmode="numeric" name="jobs" min="0" max="5000" step="1" value="0"></label>
++      <label>Your rank<select name="rank">${opt('clerk', 'Clerk', rank === 'clerk')}${opt('senior', 'Senior or Lead', rank !== 'clerk')}</select></label>
++    </fieldset>
++  </div>
++  <div class="cr-calc-out" role="status" aria-live="polite">
++    <p class="cr-k">Projected income</p>
++    <p class="cr-big"><span data-out="month">${kes(base)}</span><small> a month</small></p>
++    <dl>
++      <div><dt>A year</dt><dd data-out="year">${kes(base * 12)}</dd></div>
++      <div><dt>From rent instalments</dt><dd data-out="lmmx">${kes(base)}</dd></div>
++      <div><dt>Per tenant, a month</dt><dd data-out="pertenant">${kes(lmmxTenantMonthly({ rentKes: d.rent, freq: d.freq }))}</dd></div>
++      <div><dt>From chamas, landlords and jobs</dt><dd data-out="other">${kes(0)}</dd></div>
++    </dl>
++    <label class="cr-goal">Monthly income you want (KES)<input type="number" inputmode="numeric" name="goal" min="0" step="1000" value="50000"></label>
++    <p class="cr-goalout" data-out="goal">Set a goal to see how many tenants it takes.</p>
++    <a class="btn pri" href="${esc(applyUrl())}" rel="noopener">${esc(careers.hub.applyLabel)}</a>
++  </div>
++</div>
++<p class="muted cr-note">${f(careers.hub.calcNote)}</p>`;
++};
+ 
+ export const journey = () =>
+   `<ol class="cr-j">${each(careers.journey, (j, i) => `<li><span class="n">${i + 1}</span><div><strong>${esc(j.title)}</strong><p>${f(j.text)}</p></div></li>`)}</ol>`;
+diff --git a/src/content/careers.json b/src/content/careers.json
+index b680cf0..fee16cc 100644
+--- a/src/content/careers.json
++++ b/src/content/careers.json
+@@ -54,6 +54,47 @@
+       "bonusKes": 2000,
+       "lifetimeCapKes": 10000,
+       "minPaidMonths": 2
++    },
++    "lmmx": {
++      "note": "Lipa Mdogo Mdogo rent instalments. Effective desk income as basis points of each instalment, by instalment size. Paid straight to the desk that set the tenant up, so it does not depend on rank.",
++      "tiers": [
++        {
++          "fromKes": 10,
++          "deskBps": 300
++        },
++        {
++          "fromKes": 100,
++          "deskBps": 225
++        },
++        {
++          "fromKes": 500,
++          "deskBps": 150
++        },
++        {
++          "fromKes": 2000,
++          "deskBps": 112.5
++        },
++        {
++          "fromKes": 5000,
++          "deskBps": 75
++        }
++      ],
++      "perMonth": {
++        "daily": 30,
++        "weekly": 4,
++        "biweekly": 2
++      },
++      "minCreditKes": 10,
++      "completionBonusKes": 25,
++      "completionRatePct": 70,
++      "rentMinKes": 1000,
++      "rentMaxKes": 150000,
++      "example": {
++        "rentKes": 8000
++      },
++      "defaults": {
++        "tenants": 50
++      }
+     }
+   },
+   "hub": {
+@@ -62,7 +103,8 @@
+       "Independent, commission-based desks",
+       "Paid automatically when the customer pays",
+       "Grow from Clerk to Senior to Lead, with monthly incentives for customers who stay",
+-      "Pick one path or combine them"
++      "Pick one path or combine them",
++      "Earn on every rent instalment your tenants pay"
+     ],
+     "stats": [
+       {
+@@ -80,12 +122,16 @@
+       {
+         "value": "From {{svcMinNet}}",
+         "label": "per completed service job"
++      },
++      {
++        "value": "{{lmmxWeekly}}",
++        "label": "a month, projected, from one tenant paying {{lmmxRent}} rent weekly"
+       }
+     ],
+     "pathsTitle": "Choose your path",
+     "pathsLead": "Start as a Clerk, grow into Senior and then Lead, and focus on the customers you know best. Each path has its own page you can share.",
+     "earnTitle": "How you earn",
+-    "earnLead": "Eight ways to earn. Commission comes from Samuhia's published prices and is split at the moment the customer pays, so there is no invoicing and no waiting for a statement. Team and retention incentives are added up and paid automatically each month.",
++    "earnLead": "Nine ways to earn. Commission comes from Samuhia's published prices and is split at the moment the customer pays, so there is no invoicing and no waiting for a statement. Team and retention incentives are added up and paid automatically each month.",
+     "estimatesTitle": "What it could look like",
+     "estimatesLead": "Illustrative months built only from current prices. They assume the accounts are already onboarded and paying. They are not promises, and your results depend on the customers you serve.",
+     "journeyTitle": "From application to first payout",
+@@ -96,7 +142,10 @@
+     "otherText": "There are no staff vacancies right now. If you work in software engineering, product, design, operations, support, sales or partnerships, send an expression of interest and we will keep it on file.",
+     "applyLabel": "Apply for a desk",
+     "secondaryLabel": "See earnings",
+-    "applyNote": "Applications are reviewed by Samuhia. Approval, training and activation are required before you can serve customers."
++    "applyNote": "Applications are reviewed by Samuhia. Approval, training and activation are required before you can serve customers.",
++    "calcTitle": "Estimate your income",
++    "calcLead": "Put in your own numbers: how many tenants you set up for rent instalments, the rent they pay, and the chamas, landlords and jobs you support. The calculator shows a projected monthly and yearly income. It is an estimate built from current prices, not a promise.",
++    "calcNote": "Projections round down and assume your tenants and customers keep paying as entered. Real income depends on how many you onboard and keep active."
+   },
+   "streams": [
+     {
+@@ -139,6 +188,14 @@
+       "example": "Up to {{rentMax}} per rent payment you collect.",
+       "status": "Live"
+     },
++    {
++      "key": "lmmx",
++      "name": "Lipa Mdogo Mdogo rent instalments",
++      "what": "Set up tenants who pay rent a little at a time. You earn on every instalment they pay, plus a bonus when the full rent is paid by the due date.",
++      "rate": "A share of the service fee on every instalment, paid straight to your desk. The same on every rank",
++      "example": "About {{lmmxWeekly}} a month from one tenant paying {{lmmxRent}} rent weekly, more if they pay daily. Projected.",
++      "status": "Rolling out"
++    },
+     {
+       "key": "bonus",
+       "name": "Milestone bonus",
+@@ -273,9 +330,54 @@
+           "blocks": 1
+         }
+       ]
++    },
++    {
++      "name": "Rent instalments: starting out",
++      "rank": "any",
++      "blurb": "A desk that sets up its first rent-instalment tenants.",
++      "lines": [
++        {
++          "kind": "lmmx",
++          "count": 20,
++          "rentKes": 6000,
++          "freq": "weekly"
++        }
++      ]
++    },
++    {
++      "name": "Rent instalments: growing",
++      "rank": "any",
++      "blurb": "A desk with a steady base of weekly payers.",
++      "lines": [
++        {
++          "kind": "lmmx",
++          "count": 80,
++          "rentKes": 8000,
++          "freq": "weekly"
++        }
++      ]
++    },
++    {
++      "name": "Rent instalments: full potential",
++      "rank": "any",
++      "blurb": "A busy desk or team with weekly and daily payers. A projection of what a large base could earn, not a typical month.",
++      "lines": [
++        {
++          "kind": "lmmx",
++          "count": 150,
++          "rentKes": 8000,
++          "freq": "weekly"
++        },
++        {
++          "kind": "lmmx",
++          "count": 100,
++          "rentKes": 6000,
++          "freq": "daily"
++        }
++      ]
+     }
+   ],
+-  "scenarioNote": "Figures use a {{feePct}}% payment fee assumption and round down. Streams marked Rolling out may not be active for every account on day one.",
++  "scenarioNote": "Figures use a {{feePct}}% payment fee assumption and round down. Streams marked Rolling out may not be active for every account on day one. Rent-instalment months are projections: they assume tenants keep paying and {{lmmxCompletion}}% finish the full rent by the due date.",
+   "journey": [
+     {
+       "title": "Apply",
+@@ -313,6 +415,7 @@
+     "One person, one desk: your ID number, phone number and email can belong to only one desk, and phone numbers must be Safaricom.",
+     "Places in each ward and constituency are limited, and ranks are set by Samuhia after review.",
+     "Team and incentive earnings follow your desk agreement. They can be adjusted or withheld when customers are refunded or the rules are broken.",
++    "Lipa Mdogo Mdogo earnings go to the desk that set the tenant up, only after the tenant has confirmed the setup and paid. Projections assume tenants keep paying and are not promises.",
+     "Estimates on this site assume a {{feePct}}% payment fee. The actual fee is set by Paystack, and prices can change."
+   ],
+   "faq": [
+@@ -322,7 +425,15 @@
+     },
+     {
+       "q": "How much can a desk agent earn?",
+-      "a": "It depends on how many customers you support. A completed Excel import earns about {{importNet}}, and a paid MyChama plan earns from {{chamaMinClerk}} to {{chamaMaxSenior}} per chama per month. Illustrative months are on this page, and they are estimates, not promises."
++      "a": "It depends on how many customers you support. A completed Excel import earns about {{importNet}}, and a paid MyChama plan earns from {{chamaMinClerk}} to {{chamaMaxSenior}} per chama per month. Rent-instalment income is shown on this page too. Illustrative months and a calculator are included, and they are estimates, not promises."
++    },
++    {
++      "q": "What is Lipa Mdogo Mdogo and how do desks earn from it?",
++      "a": "Lipa Mdogo Mdogo lets a tenant pay rent a little at a time, from {{lmmxMinCredit}}, whenever they can, while the landlord receives the full rent on the due date. As the desk that sets a tenant up, you earn a share of the service fee on every instalment, paid straight to your desk, plus a {{lmmxBonus}} bonus when the tenant completes the month's rent on time. Your rank does not change this."
++    },
++    {
++      "q": "How accurate is the income calculator?",
++      "a": "It is a projection, not a promise. It uses current prices, rounds down and assumes your tenants and customers keep paying as you enter. What you really earn depends on how many you onboard and keep active."
+     },
+     {
+       "q": "When and how am I paid?",
+@@ -386,6 +497,7 @@
+         "sms",
+         "pms",
+         "rent",
++        "lmmx",
+         "bonus",
+         "network"
+       ],
+@@ -405,7 +517,8 @@
+           "q": "How much does a Clerk earn per chama?",
+           "a": "On MyChama plans, a Clerk earns from {{chamaMinClerk}} per chama per month on the Starter plan, rising with the chama's plan."
+         }
+-      ]
++      ],
++      "calculator": true
+     },
+     {
+       "slug": "desk-senior",
+@@ -434,6 +547,7 @@
+         "sms",
+         "pms",
+         "rent",
++        "lmmx",
+         "bonus",
+         "support",
+         "network"
+@@ -458,7 +572,8 @@
+           "q": "Can a Senior Desk invite other agents?",
+           "a": "Yes. Seniors can invite new Clerks to join their team, and Clerks who use a Senior's code join that team. Every application still needs Samuhia's approval."
+         }
+-      ]
++      ],
++      "calculator": true
+     },
+     {
+       "slug": "desk-lead",
+@@ -488,6 +603,7 @@
+         "sms",
+         "pms",
+         "rent",
++        "lmmx",
+         "bonus",
+         "support",
+         "network"
+@@ -508,7 +624,8 @@
+           "q": "Can I earn from my team?",
+           "a": "Yes. Leads earn a team share on the paying, retained customers of the Seniors and Clerks in their team. It is added by Samuhia, so it does not reduce your team's pay. Terms are shared when you are approved."
+         }
+-      ]
++      ],
++      "calculator": true
+     },
+     {
+       "slug": "chama-desk",
+@@ -604,10 +721,10 @@
+       "name": "Property Desk",
+       "short": "Help landlords and agents run on Plot Yangu.",
+       "seoTitle": "Property Desk — Earn Supporting Landlords | Samuhia",
+-      "description": "Support landlords on Plot Yangu as a Samuhia Desk agent. Earn from subscriptions, from {{pmsMinClerk}} to {{pmsMaxSenior}} a month, plus rent collection.",
++      "description": "Property Desk agents earn from Plot Yangu plans, rent collection and Lipa Mdogo Mdogo rent instalments. See projected KES income and try the calculator.",
+       "eyebrow": "Path · Focus",
+       "headline": "Run a Property Desk.",
+-      "lead": "Landlords want tenants listed, invoices sent and rent collected. Earn commission on each paid Plot Yangu plan, from {{pmsMinClerk}} to {{pmsMaxSenior}} per landlord per month, plus up to {{rentMax}} on each rent payment you collect.",
++      "lead": "Landlords want tenants listed, invoices sent and rent collected. Earn commission on each paid Plot Yangu plan, from {{pmsMinClerk}} to {{pmsMaxSenior}} per landlord per month, plus up to {{rentMax}} on each rent payment you collect. Set up tenants on Lipa Mdogo Mdogo and earn on every rent instalment they pay.",
+       "forWho": [
+         "Caretakers and property agents",
+         "Agents with a network of landlords and rental plots",
+@@ -622,6 +739,7 @@
+       "earns": [
+         "pms",
+         "rent",
++        "lmmx",
+         "sms",
+         "services",
+         "bonus"
+@@ -640,8 +758,13 @@
+         {
+           "q": "How much do I earn on rent collection?",
+           "a": "Up to {{rentMax}} per rent payment, which is {{rentDeskPct}}% of Samuhia's fee on the payment. That fee is capped at {{rentCap}}."
++        },
++        {
++          "q": "How do I earn from Lipa Mdogo Mdogo?",
++          "a": "When you set a tenant up and they confirm, you earn a share of the service fee on every instalment they pay, paid straight to your desk, plus a {{lmmxBonus}} bonus when they finish the month's rent on time. About {{lmmxWeekly}} a month from one tenant paying {{lmmxRent}} weekly (projected)."
+         }
+-      ]
++      ],
++      "calculator": true
+     }
+   ]
+ }
+diff --git a/src/content/features.json b/src/content/features.json
+index 2c10886..3844c2b 100644
+--- a/src/content/features.json
++++ b/src/content/features.json
+@@ -356,7 +356,8 @@
+     ],
+     "relatedFeatures": [
+       "landlord-watch",
+-      "house-to-rent"
++      "house-to-rent",
++      "lipa-mdogo-mdogo"
+     ],
+     "faq": [
+       {
+@@ -402,5 +403,146 @@
+     ],
+     "botTitle": "Use Lipa Mos Mos on WhatsApp",
+     "botText": "Message the SAMUHIA WhatsApp bot on +254 101 716 473, choose Pay Rent, find your tenant record and pick Lipa Mos Mos."
++  },
++  {
++    "order": 4,
++    "slug": "lipa-mdogo-mdogo",
++    "name": "Lipa Mdogo Mdogo",
++    "product": "plot-yangu",
++    "kicker": "Plot Yangu feature · WhatsApp, web and Samuhia Desk",
++    "seoTitle": "Lipa Mdogo Mdogo: Pay Rent in Small Amounts | SAMUHIA",
++    "description": "Pay rent in small amounts, from KES 10, whenever you can. With Lipa Mdogo Mdogo your landlord gets the full rent on the due date. Set up with a Desk agent.",
++    "cardDescription": "Pay rent in small amounts whenever you can, and your landlord receives the full rent on the due date.",
++    "title": "Lipa Mdogo Mdogo",
++    "lead": "Not everyone earns on rent day. Lipa Mdogo Mdogo lets a tenant put money towards rent in small amounts, from KES 10, whenever they have it, and watch the balance fall. The landlord receives the full rent on the due date. A Samuhia Desk agent can set it up with you.",
++    "audience": "Tenants with irregular income, landlords who want rent on time, and Samuhia Desk agents who help tenants get set up",
++    "serviceType": "Rent savings and instalment payments",
++    "channels": [
++      "WhatsApp",
++      "Web",
++      "Samuhia Desk"
++    ],
++    "ctaLabel": "Open Samuhia Payments",
++    "ctaHref": "https://pay.samuhia.co.ke",
++    "ctaSecondaryLabel": "Talk to us about Lipa Mdogo Mdogo",
++    "ctaSecondaryHref": "/contact/",
++    "problem": "Many tenants earn a little each day, not a lump sum each month. Rent day arrives before the money has. Lipa Mdogo Mdogo lets them set money aside for rent as they earn it, in amounts that fit, and gives landlords certainty that rent will arrive.",
++    "capabilitiesTitle": "What a tenant can do",
++    "capabilities": [
++      "Pay towards rent in small amounts, from KES 10, whenever it suits",
++      "See what is paid, what is left and when the landlord is paid",
++      "Pay by M-Pesa prompt from WhatsApp or the web",
++      "Be set up by a Samuhia Desk agent who explains it and helps you start",
++      "Get short SMS updates on progress",
++      "Use it in English or Kiswahili on WhatsApp"
++    ],
++    "steps": [
++      "A Samuhia Desk agent sets up your rent plan with you, using your landlord's details.",
++      "You confirm the plan with a one-time code sent to your phone.",
++      "You pay towards your rent in small amounts, whenever you can, by M-Pesa.",
++      "Your progress updates after every payment.",
++      "On the due date your landlord receives the full rent."
++    ],
++    "safeguards": {
++      "title": "Clear and protected",
++      "items": [
++        "You confirm your plan yourself with a one-time code before anything starts.",
++        "You see what you will pay before you confirm each payment.",
++        "Landlords are paid only to their own verified payout account.",
++        "Every payment is checked before it counts towards your rent.",
++        "Reminders are friendly and infrequent."
++      ]
++    },
++    "audiences": [
++      {
++        "id": "landlords",
++        "title": "Why landlords like Lipa Mdogo Mdogo",
++        "lead": "Tenants who save a little at a time are tenants who pay.",
++        "items": [
++          "Receive the full rent on the due date",
++          "Fewer late payments and fewer difficult conversations",
++          "No extra work: tenants and desk agents do the setup",
++          "Works alongside Plot Yangu and Landlord Watch"
++        ]
++      },
++      {
++        "id": "agents",
++        "title": "Why Samuhia Desk agents set tenants up",
++        "lead": "Every tenant you help is income that keeps coming.",
++        "items": [
++          "Earn on every instalment your tenants pay, paid straight to your desk",
++          "A completion bonus when a tenant finishes the month's rent on time",
++          "The same for every rank, from your first day as a Clerk",
++          "Estimate your own income with the calculator on the careers page"
++        ]
++      }
++    ],
++    "facts": [
++      {
++        "label": "Where",
++        "value": "WhatsApp, the Samuhia Payments web app and Samuhia Desk"
++      },
++      {
++        "label": "Pay from",
++        "value": "KES 10 at a time"
++      },
++      {
++        "label": "Payment method",
++        "value": "M-Pesa"
++      },
++      {
++        "label": "Landlord is paid",
++        "value": "The full rent, on the due date"
++      },
++      {
++        "label": "Fee",
++        "value": "Shown before every payment"
++      },
++      {
++        "label": "Set up by",
++        "value": "A Samuhia Desk agent"
++      },
++      {
++        "label": "WhatsApp number",
++        "value": "+254 101 716 473"
++      }
++    ],
++    "related": [
++      "plot-yangu",
++      "payments",
++      "desk"
++    ],
++    "relatedFeatures": [
++      "lipa-mos-mos",
++      "landlord-watch"
++    ],
++    "faq": [
++      {
++        "q": "What is Lipa Mdogo Mdogo?",
++        "a": "Lipa Mdogo Mdogo is a SAMUHIA feature that lets tenants pay towards their rent in small amounts, from KES 10, whenever they can. The landlord receives the full rent on the due date."
++      },
++      {
++        "q": "How is it different from Lipa Mos Mos?",
++        "a": "With Lipa Mos Mos the tenant pays rent in regular instalments and the landlord or agent is paid as it adds up. With Lipa Mdogo Mdogo a Samuhia Desk agent sets the plan up with you, you pay any amount whenever you can, and your landlord receives the full rent on the due date."
++      },
++      {
++        "q": "Can I pay my rent a little at a time in Kenya?",
++        "a": "Yes. Ask a Samuhia Desk agent to set up Lipa Mdogo Mdogo with you, confirm with the code sent to your phone, then pay by M-Pesa in amounts that suit you."
++      },
++      {
++        "q": "Is there a fee?",
++        "a": "A small service fee is added to each payment. You see the total before you confirm, and your rent is credited with exactly the amount you chose."
++      },
++      {
++        "q": "Can I earn by helping tenants use Lipa Mdogo Mdogo?",
++        "a": "Yes. Approved Samuhia Desk agents earn on every instalment their tenants pay. See projected income and try the calculator on the careers page."
++      },
++      {
++        "q": "Is my money safe?",
++        "a": "You confirm your plan with a one-time code, you see what you will pay before every payment, and landlords are paid only to their own verified payout account."
++      }
++    ],
++    "botTitle": "Use Lipa Mos Mos on WhatsApp",
++    "botText": "Message the SAMUHIA WhatsApp bot on +254 101 716 473, choose Pay Rent, find your tenant record and pick Lipa Mos Mos."
+   }
+ ]
+diff --git a/src/content/home.json b/src/content/home.json
+index 090a1f2..8b2252c 100644
+--- a/src/content/home.json
++++ b/src/content/home.json
+@@ -124,6 +124,10 @@
+     {
+       "q": "Is there a SAMUHIA WhatsApp number?",
+       "a": "Yes. The SAMUHIA WhatsApp bot is on +254 101 716 473. Message it to pay rent, get a rent invoice, open My Chama, use Landlord Watch or search House to Rent, in English or Kiswahili. To reach the SAMUHIA team directly, use the details on the Contact page."
++    },
++    {
++      "q": "Can I earn with SAMUHIA?",
++      "a": "Yes. Samuhia Desk is our agent programme. Approved agents help chamas, schools and landlords go digital and earn commission, including on rent paid in small amounts through Lipa Mdogo Mdogo. Income is not guaranteed. Projected figures and a calculator are on the careers page."
+     }
+   ],
+   "description": "SAMUHIA is a Kenyan technology company building practical digital products for property management, schools, chamas, payments and small businesses.",
+diff --git a/src/content/pages.json b/src/content/pages.json
+index 89fe4cf..34f9fad 100644
+--- a/src/content/pages.json
++++ b/src/content/pages.json
+@@ -50,9 +50,9 @@
+   },
+   "careers": {
+     "seoTitle": "Careers at SAMUHIA — Samuhia Desk Agent Paths",
+-    "description": "Join Samuhia Desk as an independent agent. Start as a Clerk, grow into Senior and Lead, and earn commission paid automatically, plus monthly incentives.",
++    "description": "Join Samuhia Desk as an independent agent. Earn on rent instalments, plans and SMS, try the income calculator, and grow from Clerk to Lead.",
+     "title": "Build income on the Samuhia network.",
+-    "lead": "Samuhia Desk is our agent programme. Help chamas, schools and landlords go digital, keep up to {{keepPct}}% of every service you deliver, earn commission on every plan and SMS top-up, and grow a team as you rise from Clerk to Senior to Lead, all paid automatically."
++    "lead": "Samuhia Desk is our agent programme. Help chamas, schools and landlords go digital, keep up to {{keepPct}}% of every service you deliver, earn commission on every plan, SMS top-up and rent instalment, and grow a team as you rise from Clerk to Senior to Lead, all paid automatically."
+   },
+   "privacy": {
+     "seoTitle": "Privacy Policy",
+diff --git a/src/content/products/desk.json b/src/content/products/desk.json
+index ce30c98..50bc252 100644
+--- a/src/content/products/desk.json
++++ b/src/content/products/desk.json
+@@ -27,7 +27,8 @@
+     "Invite new agents to your team. Every application still needs Samuhia approval",
+     "Monthly incentives for finding customers who pay, keeping them active and supporting them well",
+     "SMS alert with an income snapshot when a customer's payment reaches you",
+-    "One desk per person, checked by ID and a Safaricom phone number"
++    "One desk per person, checked by ID and a Safaricom phone number",
++    "Lipa Mdogo Mdogo: set up tenants who pay rent in small amounts and earn on every instalment, paid straight to your desk"
+   ],
+   "steps": [
+     "An agent applies with their name, Safaricom number, ID number and ward, uploads ID documents and sets a payout account.",
+@@ -66,7 +67,7 @@
+   "connects": "Desk works across MyChama, MyRegister and Plot Yangu, and every charge runs through Samuhia Payments.",
+   "careersCta": {
+     "title": "Earn as a Samuhia Desk agent",
+-    "text": "Choose a Clerk, Senior, Chama, School or Property path. See real KES estimates for every plan and service before you apply.",
++    "text": "Choose a Clerk, Senior, Chama, School or Property path. See KES estimates, projected rent-instalment income and an income calculator before you apply.",
+     "label": "View desk careers",
+     "href": "/careers/"
+   },
+@@ -93,6 +94,10 @@
+     {
+       "q": "Can I become a desk agent?",
+       "a": "Yes. Apply in the app, upload your documents and complete Samuhia's training. Desk agents are independent and commission-based, with no salary or guaranteed income."
++    },
++    {
++      "q": "Can I earn from rent instalments?",
++      "a": "Yes. Set tenants up on Lipa Mdogo Mdogo and earn on every instalment they pay, plus a bonus when they finish the month's rent on time. Projected income and a calculator are on the careers page. Income is not guaranteed."
+     }
+   ],
+   "presentation": {
+diff --git a/src/content/products/payments.json b/src/content/products/payments.json
+index 4c90dcc..4a0b9d0 100644
+--- a/src/content/products/payments.json
++++ b/src/content/products/payments.json
+@@ -21,7 +21,8 @@
+     "Each payment routed to the right product: rent, SMS credits, chama plans and contributions, shop sales, reports",
+     "Transaction records and revenue summaries",
+     "SMS credit top-ups for SAMUHIA products",
+-    "Lipa Mos Mos: tenants pay rent a little at a time, daily, weekly or every two weeks, on WhatsApp or the web"
++    "Lipa Mos Mos: tenants pay rent a little at a time, daily, weekly or every two weeks, on WhatsApp or the web",
++    "Lipa Mdogo Mdogo: tenants set rent aside in small amounts, from KES 10, with a Samuhia Desk agent, and the landlord receives the full rent on the due date"
+   ],
+   "steps": [
+     "A payment is requested and an M-Pesa or Airtel Money prompt reaches the payer's phone.",
+@@ -146,6 +147,7 @@
+   "operatingSystem": "Web (installable PWA)",
+   "whatsappBot": "Tenants can pay rent and get a rent invoice by messaging the SAMUHIA WhatsApp bot on +254 101 716 473, in English or Kiswahili. Tenants can also choose Lipa Mos Mos to pay rent a little at a time.",
+   "featureSlugs": [
+-    "lipa-mos-mos"
++    "lipa-mos-mos",
++    "lipa-mdogo-mdogo"
+   ]
+ }
+diff --git a/src/content/products/plot-yangu.json b/src/content/products/plot-yangu.json
+index bbc2d81..ba55058 100644
+--- a/src/content/products/plot-yangu.json
++++ b/src/content/products/plot-yangu.json
+@@ -186,6 +186,10 @@
+     {
+       "q": "Is there a WhatsApp number for Plot Yangu?",
+       "a": "Yes. Message the SAMUHIA WhatsApp bot on +254 101 716 473. From its menu, landlords can use Landlord Watch, tenants can pay rent and get rent invoices, and anyone can search House to Rent. It works in English and Kiswahili."
++    },
++    {
++      "q": "What is Lipa Mdogo Mdogo?",
++      "a": "A feature that lets tenants pay rent in small amounts, from KES 10, whenever they can, while the landlord receives the full rent on the due date. A Samuhia Desk agent sets it up with the tenant."
+     }
+   ],
+   "presentation": {
+@@ -259,7 +263,8 @@
+   "featureSlugs": [
+     "landlord-watch",
+     "house-to-rent",
+-    "lipa-mos-mos"
++    "lipa-mos-mos",
++    "lipa-mdogo-mdogo"
+   ],
+   "whatsappBot": "Landlords and tenants can use the SAMUHIA WhatsApp bot on +254 101 716 473 to follow rent with Landlord Watch, search vacant units with House to Rent, pay rent, get rent invoices and open links to manage their plot, in English or Kiswahili.",
+   "leadCta": {
+diff --git a/src/lib/earnings.js b/src/lib/earnings.js
+index 30fb261..0d4fa03 100644
+--- a/src/lib/earnings.js
++++ b/src/lib/earnings.js
+@@ -38,6 +38,30 @@ export const manualEntryPrice = (records) => {
+ 
+ export const rentMax = () => floor((A().rentTakeCapKes * A().rentDeskSharePct) / 100);
+ 
++// ---- Lipa Mdogo Mdogo (rent instalments). Paid straight to the desk that set the tenant up: the same on every rank.
++// careers.json holds only the EFFECTIVE desk rate per instalment size (basis points of the instalment), never the fee mechanics.
++const LX = () => careers.assumptions.lmmx;
++export const LMMX_FREQUENCIES = ['daily', 'weekly', 'biweekly'];
++
++/** Effective desk rate (bps of the instalment) for an instalment of `creditKes`. */
++export const lmmxDeskBps = (creditKes) => {
++  let bps = LX().tiers[0].deskBps;
++  for (const t of LX().tiers) if (creditKes >= t.fromKes) bps = t.deskBps;
++  return bps;
++};
++
++/**
++ * Projected desk income per tenant per month, whole KES, rounded down. MUST stay identical to the calculator in src/scripts/main.js.
++ * The tenant pays `rentKes` a month in equal instalments; `completionPct` of tenants finish the full rent by the due date (bonus).
++ */
++export const lmmxTenantMonthly = ({ rentKes, freq, completionPct = LX().completionRatePct }) => {
++  const n = LX().perMonth[freq];
++  const credit = Math.max(LX().minCreditKes, Math.floor(rentKes / n));
++  const perInstalmentMinor = Math.floor((credit * lmmxDeskBps(credit)) / 100);
++  const bonusMinor = n >= 2 ? Math.floor((LX().completionBonusKes * 100 * completionPct) / 100) : 0;
++  return floor((n * perInstalmentMinor + bonusMinor) / 100);
++};
++
+ /** Paid plans of a product with Clerk / Senior earnings per account per month. */
+ export const planEarnings = (slug) =>
+   productBySlug(slug)
+@@ -62,6 +86,11 @@ export const scenarioLine = (line, rank) => {
+       return { label: `${line.count} Excel ${line.count === 1 ? 'import' : 'imports'}`, amount: serviceNet(A().importPriceKes) * line.count };
+     case 'sms':
+       return { label: `${line.count} SMS top-up${line.count === 1 ? '' : 's'} of ${kes(line.topUpKes)}`, amount: smsShare(line.topUpKes, line.rate) * line.count };
++    case 'lmmx':
++      return {
++        label: `${line.count} rent-instalment ${line.count === 1 ? 'tenant' : 'tenants'} paying ${kes(line.rentKes)} rent ${line.freq === 'biweekly' ? 'every two weeks' : line.freq}`,
++        amount: lmmxTenantMonthly({ rentKes: line.rentKes, freq: line.freq }) * line.count,
++      };
+     case 'bonus':
+       return { label: 'Milestone bonus, once per 10 retained paying accounts', amount: A().milestone.bonusKes * line.blocks };
+     default:
+@@ -110,6 +139,12 @@ export const tokens = () => {
+     rentMax: kes(rentMax()),
+     rentCap: kes(A().rentTakeCapKes),
+     rentDeskPct: A().rentDeskSharePct,
++    lmmxRent: kes(LX().example.rentKes),
++    lmmxWeekly: kes(lmmxTenantMonthly({ rentKes: LX().example.rentKes, freq: 'weekly' })),
++    lmmxDaily: kes(lmmxTenantMonthly({ rentKes: LX().example.rentKes, freq: 'daily' })),
++    lmmxBonus: kes(LX().completionBonusKes),
++    lmmxCompletion: LX().completionRatePct,
++    lmmxMinCredit: kes(LX().minCreditKes),
+     bonus: kes(A().milestone.bonusKes),
+     bonusBlock: A().milestone.blockSize,
+     bonusCap: kes(A().milestone.lifetimeCapKes),
+@@ -117,6 +152,24 @@ export const tokens = () => {
+   };
+ };
+ 
++/** Everything the browser calculator needs. Only effective rates and public prices: no fee mechanics. */
++export const calculatorConfig = () => ({
++  lmmx: {
++    tiers: LX().tiers,
++    perMonth: LX().perMonth,
++    minCredit: LX().minCreditKes,
++    bonus: LX().completionBonusKes,
++    rentMin: LX().rentMinKes,
++    rentMax: LX().rentMaxKes,
++    defaults: { tenants: LX().defaults.tenants, rent: LX().example.rentKes, freq: 'weekly', completion: LX().completionRatePct },
++  },
++  plans: {
++    mychama: planEarnings('mychama').map((p) => ({ name: p.name, price: p.price, clerk: p.clerk, senior: p.senior })),
++    pms: planEarnings('plot-yangu').map((p) => ({ name: p.name, price: p.price, clerk: p.clerk, senior: p.senior })),
++  },
++  job: { net: serviceNet(A().importPriceKes) },
++});
++
+ let cache;
+ /** Replace {{token}} placeholders; unknown tokens fail the build (no silent blanks). */
+ export const fill = (str) => {
+diff --git a/src/pages/careers.js b/src/pages/careers.js
+index c46954b..63a6418 100644
+--- a/src/pages/careers.js
++++ b/src/pages/careers.js
+@@ -4,7 +4,7 @@ import { fill } from '../lib/earnings.js';
+ import * as ld from '../seo/jsonld.js';
+ import { careersMarkdown, careerPathMarkdown } from '../seo/markdown.js';
+ import {
+-  applyButtons, statStrip, pathCards, streamsTable, planTable, serviceTable, scenarioCards, journey, rulesList, bullets, faqList,
++  incomeCalculator, lmmxQuickTable, applyButtons, statStrip, pathCards, streamsTable, planTable, serviceTable, scenarioCards, journey, rulesList, bullets, faqList,
+   jumpNav, shareBar, otherRoles, careerPaths, pathUrl,
+ } from '../components/careers.js';
+ 
+@@ -30,6 +30,17 @@ export const careersHub = () => {
+         name: 'Samuhia Desk career paths',
+         itemListElement: careerPaths().map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(pathUrl(p.slug)), name: p.name })),
+       },
++      {
++        '@type': 'WebApplication',
++        name: 'Samuhia Desk income calculator',
++        url: abs('/careers/#calculator'),
++        applicationCategory: 'FinanceApplication',
++        operatingSystem: 'Any',
++        isAccessibleForFree: true,
++        description: 'Estimate projected monthly income as a Samuhia Desk agent, including rent instalment income, from your own numbers.',
++        offers: { '@type': 'Offer', price: '0', priceCurrency: 'KES' },
++        publisher: { '@id': abs('/#org') },
++      },
+       ld.faqPage(faqs),
+     ],
+     body: `<div class="page wrap"><article>
+@@ -37,10 +48,11 @@ export const careersHub = () => {
+     <ul class="cr-pts">${h.heroPoints.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+     ${applyButtons()}</header>
+   ${statStrip(h.stats)}
+-  ${jumpNav([['paths', 'Paths'], ['earnings', 'Earnings'], ['estimates', 'Estimates'], ['how-it-works', 'How it works'], ['rules', 'Rules'], ['faq', 'FAQ'], ['other-roles', 'Other roles']])}
++  ${jumpNav([['paths', 'Paths'], ['earnings', 'Earnings'], ['estimates', 'Estimates'], ['calculator', 'Calculator'], ['how-it-works', 'How it works'], ['rules', 'Rules'], ['faq', 'FAQ'], ['other-roles', 'Other roles']])}
+   <section aria-labelledby="paths"><h2 id="paths">${esc(h.pathsTitle)}</h2><p class="lead">${f(h.pathsLead)}</p>${pathCards()}</section>
+   <section aria-labelledby="earnings"><h2 id="earnings">${esc(h.earnTitle)}</h2><p class="lead">${f(h.earnLead)}</p>${streamsTable()}${serviceTable()}</section>
+   <section aria-labelledby="estimates"><h2 id="estimates">${esc(h.estimatesTitle)}</h2><p class="lead">${f(h.estimatesLead)}</p>${scenarioCards()}</section>
++  <section aria-labelledby="calculator"><h2 id="calculator">${esc(h.calcTitle)}</h2><p class="lead">${f(h.calcLead)}</p>${incomeCalculator()}${lmmxQuickTable()}</section>
+   <section aria-labelledby="how-it-works"><h2 id="how-it-works">${esc(h.journeyTitle)}</h2>${journey()}${applyButtons({ secondary: false })}</section>
+   <section aria-labelledby="rules"><h2 id="rules">${esc(h.rulesTitle)}</h2><p class="lead">${f(h.rulesLead)}</p>${rulesList()}</section>
+   <section aria-labelledby="faq"><h2 id="faq">${esc(h.faqTitle)}</h2>${faqList(careers.faq)}</section>
+@@ -69,11 +81,12 @@ export const careerPathPage = (p) => {
+     jsonld: [ld.webPage({ path, title: p.seoTitle, description }), ld.faqPage(faqs)],
+     body: `<div class="page wrap"><article>
+   <header class="cr-hero" style="--c:${esc(prod ? prod.color : '#0F6B54')}"><p class="eyebrow">${esc(p.eyebrow)}</p><h1>${esc(p.headline)}</h1><p class="lead">${f(p.lead)}</p>${applyButtons()}</header>
+-  ${jumpNav([['role', 'The role'], ['earnings', 'Earnings'], ['start', 'How to start'], ['faq', 'FAQ'], ['paths', 'All paths']])}
++  ${jumpNav([['role', 'The role'], ['earnings', 'Earnings'], ...(p.calculator ? [['calculator', 'Calculator']] : []), ['start', 'How to start'], ['faq', 'FAQ'], ['paths', 'All paths']])}
+   <section aria-labelledby="role"><h2 id="role">The role</h2><div class="grid g2"><div class="cr-card"><h3>Who it suits</h3>${bullets(p.forWho)}</div><div class="cr-card"><h3>What you do</h3>${bullets(p.youDo)}</div></div></section>
+   <section aria-labelledby="earnings"><h2 id="earnings">What you can earn</h2>
+     <p class="cr-call">${f(p.callout)}</p>
+     ${streamsTable(p.earns)}${tables}${wantsServices ? serviceTable() : ''}</section>
++  ${p.calculator ? `<section aria-labelledby="calculator"><h2 id="calculator">${esc(careers.hub.calcTitle)}</h2><p class="lead">${f(careers.hub.calcLead)}</p>${incomeCalculator({ rank: p.tableRank === 'clerk' ? 'clerk' : 'senior' })}${p.earns.includes('lmmx') ? lmmxQuickTable() : ''}</section>` : ''}
+   <section aria-labelledby="start"><h2 id="start">How to start</h2>${journey()}${applyButtons({ secondary: false })}</section>
+   <section aria-labelledby="rules"><h2 id="rules">Before you apply</h2>${rulesList()}</section>
+   <section aria-labelledby="faq"><h2 id="faq">Questions</h2>${faqList(p.faq)}</section>
+diff --git a/src/scripts/main.js b/src/scripts/main.js
+index 29399aa..c7f9da3 100644
+--- a/src/scripts/main.js
++++ b/src/scripts/main.js
+@@ -95,6 +95,58 @@
+     });
+   }
+ 
++  /* ---------- Income calculator (careers): projection only; mirrors lmmxTenantMonthly() in src/lib/earnings.js ---------- */
++  $$('.cr-calc').forEach((root) => {
++    let cfg;
++    try {
++      cfg = JSON.parse(root.dataset.calc);
++    } catch (_) {
++      return;
++    }
++    const q = (n) => root.querySelector(`[name="${n}"]`);
++    const out = (n) => root.querySelector(`[data-out="${n}"]`);
++    const kes = (n) => 'KES ' + Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
++    const num = (n, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number(q(n).value) || 0)));
++    const bps = (credit) => cfg.lmmx.tiers.reduce((b, t) => (credit >= t.fromKes ? t.deskBps : b), cfg.lmmx.tiers[0].deskBps);
++    const tenant = (rent, freq, completion) => {
++      const n = cfg.lmmx.perMonth[freq];
++      const credit = Math.max(cfg.lmmx.minCredit, Math.floor(rent / n));
++      const per = Math.floor((credit * bps(credit)) / 100);
++      const bonus = n >= 2 ? Math.floor((cfg.lmmx.bonus * 100 * completion) / 100) : 0;
++      return Math.floor((n * per + bonus) / 100);
++    };
++    const plan = (list, name, rankKey) => {
++      const i = Number(q(name).value);
++      return i >= 0 && list[i] ? list[i][rankKey] : 0;
++    };
++    const run = () => {
++      const tenants = num('tenants', 0, 5000);
++      const rent = num('rent', cfg.lmmx.rentMin, cfg.lmmx.rentMax);
++      const completion = num('completion', 0, 100);
++      const rankKey = q('rank').value === 'clerk' ? 'clerk' : 'senior';
++      const per = tenant(rent, q('freq').value, completion);
++      const lmmx = per * tenants;
++      const other =
++        num('chamas', 0, 5000) * plan(cfg.plans.mychama, 'chamaPlan', rankKey) +
++        num('landlords', 0, 5000) * plan(cfg.plans.pms, 'pmsPlan', rankKey) +
++        num('jobs', 0, 5000) * cfg.job.net;
++      const month = lmmx + other;
++      out('month').textContent = kes(month);
++      out('year').textContent = kes(month * 12);
++      out('lmmx').textContent = kes(lmmx);
++      out('pertenant').textContent = kes(per);
++      out('other').textContent = kes(other);
++      const goal = num('goal', 0, 100000000);
++      out('goal').textContent =
++        goal > 0 && per > 0
++          ? `About ${Math.ceil(Math.max(0, goal - other) / per).toLocaleString('en-KE')} rent-instalment tenants to reach ${kes(goal)} a month at these numbers.`
++          : 'Set a goal to see how many tenants it takes.';
++    };
++    root.addEventListener('input', run);
++    root.addEventListener('change', run);
++    run();
++  });
++
+   /* ---------- Contact form (works with no backend: opens the visitor's email app) ---------- */
+   const form = $('#contact-form');
+   if (form) {
+diff --git a/src/seo/jsonld.js b/src/seo/jsonld.js
+index 9233572..96353e0 100644
+--- a/src/seo/jsonld.js
++++ b/src/seo/jsonld.js
+@@ -22,7 +22,7 @@ export const organization = () => ({
+   address: { '@type': 'PostalAddress', addressCountry: site.countryCode },
+   areaServed: { '@type': 'Country', name: site.countryName },
+   contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: site.email, telephone: site.phone, areaServed: site.countryCode, availableLanguage: ['English', 'Swahili'] }, { '@type': 'ContactPoint', name: bot.name, contactType: 'customer support', telephone: bot.phone, url: bot.url, areaServed: site.countryCode, availableLanguage: ['English', 'Swahili'] }],
+-  knowsAbout: ['Property management software', 'School attendance software', 'Chama and group savings management', 'Mobile money payments', 'Digital services for small businesses', 'Landlord rent reporting for agent-managed properties', 'Rental listings and vacant unit search on WhatsApp'],
++  knowsAbout: ['Property management software', 'School attendance software', 'Chama and group savings management', 'Mobile money payments', 'Digital services for small businesses', 'Landlord rent reporting for agent-managed properties', 'Rental listings and vacant unit search on WhatsApp', 'Paying rent in instalments in Kenya (Lipa Mos Mos, Lipa Mdogo Mdogo)', 'Commission-based agent network for digital services'],
+   ...(site.social.length ? { sameAs: site.social.map((s) => s.url) } : {}),
+ });
+ 
+diff --git a/src/seo/llms.js b/src/seo/llms.js
+index 150cf71..1a2f554 100644
+--- a/src/seo/llms.js
++++ b/src/seo/llms.js
+@@ -8,7 +8,7 @@ export const llmsTxt = () => `# ${site.name}
+ 
+ > ${site.description}
+ 
+-${site.legalName} is based in ${site.countryName} and was founded in ${site.foundingYear}. Its products are: ${products.map((p) => p.name).join(', ')}. Samuhia Payments is the shared payment layer behind the other products. Prices are in Kenya shillings (KES); payments are made by M-Pesa. Contact: ${site.email}, ${site.phone}. The SAMUHIA WhatsApp bot (pay rent, rent invoices, My Chama, Landlord Watch, House to Rent) is at ${bot.phoneSpaced}: ${bot.url}
++${site.legalName} is based in ${site.countryName} and was founded in ${site.foundingYear}. Its products are: ${products.map((p) => p.name).join(', ')}. Samuhia Payments is the shared payment layer behind the other products. Lipa Mos Mos and Lipa Mdogo Mdogo let tenants pay rent a little at a time. Prices are in Kenya shillings (KES); payments are made by M-Pesa. Contact: ${site.email}, ${site.phone}. The SAMUHIA WhatsApp bot (pay rent, rent invoices, My Chama, Landlord Watch, House to Rent) is at ${bot.phoneSpaced}: ${bot.url}
+ 
+ ## Products
+ 
+@@ -31,7 +31,7 @@ ${features.map((f) => `- [${f.name}](${md(`/features/${f.slug}/`)}): ${f.cardDes
+ - [About ${site.name}](${md('/about/')}): Mission, vision, principles and journey.
+ - [Founder](${md('/founder/')}): Sam Muhia, Founder & CEO.
+ - [Pricing](${md('/pricing/')}): Plans and fees for every product, in KES.
+-- [Careers](${md('/careers/')}): Samuhia Desk agent programme, earning estimates in KES and open paths.
++- [Careers](${md('/careers/')}): Samuhia Desk agent programme: projected earnings in KES, including rent-instalment (Lipa Mdogo Mdogo) income, an income calculator and open paths.
+ ${careers.paths.map((p) => `  - [${p.name}](${md(`/careers/${p.slug}/`)})`).join('\n')}
+ - [Contact](${abs('/contact/')}): Email, phone, WhatsApp, the WhatsApp bot (${bot.phoneSpaced}) and contact form.
+ - [WhatsApp bot](${bot.url}): Chat with the SAMUHIA bot to pay rent, get a rent invoice, open My Chama, use Landlord Watch or search House to Rent.
+diff --git a/src/seo/markdown.js b/src/seo/markdown.js
+index 7c4ee01..9e599e6 100644
+--- a/src/seo/markdown.js
++++ b/src/seo/markdown.js
+@@ -2,7 +2,7 @@
+ // Written for LLM ingestion: dense, factual, no navigation chrome.
+ import { site, bot, home, about, founder, pages, products, solutions, features, productBySlug, abs, careers, leads } from '../lib/data.js';
+ import { leadFaq, leadProduct, leadWhatsappUrl } from '../lib/leads.js';
+-import { fill, kes, planEarnings, scenario, serviceNet, manualEntryPrice } from '../lib/earnings.js';
++import { fill, kes, planEarnings, scenario, serviceNet, manualEntryPrice, lmmxTenantMonthly, LMMX_FREQUENCIES } from '../lib/earnings.js';
+ 
+ const list = (items) => items.map((x) => `- ${x}`).join('\n');
+ const nl = (...parts) => parts.filter((p) => p !== '' && p != null).join('\n\n') + '\n';
+@@ -105,6 +105,13 @@ const servicesMd = () =>
+     })
+     .join('\n');
+ 
++const lmmxMd = () =>
++  `### Rent instalments (Lipa Mdogo Mdogo): projected income per tenant per month\nPaid straight to the desk that set the tenant up, on every rank. Projected and rounded down, not a promise.\n` +
++  [3000, 5000, 8000, 15000]
++    .map((rent) => `- Rent ${kes(rent)}: ${LMMX_FREQUENCIES.map((q) => `${q === 'biweekly' ? 'every two weeks' : q} ${kes(lmmxTenantMonthly({ rentKes: rent, freq: q }))}`).join(', ')}`)
++    .join('\n') +
++  `\nCalculator: ${abs('/careers/#calculator')}`;
++
+ export const careersMarkdown = () =>
+   nl(
+     `# ${pages.careers.title}`,
+@@ -113,6 +120,7 @@ export const careersMarkdown = () =>
+     `## Career paths\n${careers.paths.map((p) => `- [${p.name}](${abs(`/careers/${p.slug}/`)}): ${fill(p.short)}`).join('\n')}`,
+     `## How you earn\n${streamsMd()}`,
+     servicesMd(),
++    lmmxMd(),
+     `## Illustrative months\n${careers.scenarios.map(scenario).map((s) => `### ${s.name} (${s.rank})\n${s.computed.map((l) => `- ${l.label}: ${kes(l.amount)}`).join('\n')}\n- Total: about ${kes(s.total)}`).join('\n\n')}\n\n${fill(careers.scenarioNote)}`,
+     `## From application to first payout\n${careers.journey.map((j, i) => `${i + 1}. **${j.title}:** ${fill(j.text)}`).join('\n')}`,
+     `## Rules\n${list(careers.rules.map(fill))}`,
+@@ -131,6 +139,7 @@ export const careerPathMarkdown = (p) =>
+     `## What you can earn\n${fill(p.callout)}\n\n${streamsMd(p.earns)}`,
+     ...(p.tables || []).map(plansMd),
+     p.earns.includes('services') ? servicesMd() : '',
++    p.earns.includes('lmmx') ? lmmxMd() : '',
+     `## Questions\n${p.faq.map((q) => `### ${fill(q.q)}\n${fill(q.a)}`).join('\n\n')}`,
+     `**Page:** ${abs(`/careers/${p.slug}/`)}  \n**Apply:** ${productBySlug('desk').appUrl}`,
+   );
+diff --git a/src/styles/careers.css b/src/styles/careers.css
+index a7b0566..95abe3f 100644
+--- a/src/styles/careers.css
++++ b/src/styles/careers.css
+@@ -471,3 +471,121 @@
+     border-bottom:0;
+   }
+ }
++
++/* ===== INCOME CALCULATOR ===== */
++.cr-calc {
++  display:grid;
++  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
++  gap:18px;
++  margin-top:26px;
++  align-items:start;
++}
++.cr-calc-in {
++  display:grid;
++  gap:14px;
++  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
++}
++.cr-calc fieldset {
++  min-width:0;
++  margin:0;
++  padding:18px;
++  border:1px solid var(--color-border);
++  border-radius:var(--r);
++  background:var(--color-surface);
++  display:grid;
++  gap:14px;
++}
++.cr-calc legend {
++  font-weight:650;
++  padding:0 6px;
++}
++.cr-calc label {
++  display:grid;
++  gap:6px;
++  font-size:.86rem;
++  color:var(--color-muted);
++}
++.cr-calc input,
++.cr-calc select {
++  width:100%;
++  box-sizing:border-box;
++  font:inherit;
++  font-size:1rem;
++  color:var(--color-text);
++  padding:10px 12px;
++  border:1px solid var(--color-border);
++  border-radius:var(--r);
++  background:#fff;
++}
++.cr-calc input:focus-visible,
++.cr-calc select:focus-visible {
++  outline:2px solid var(--color-primary);
++  outline-offset:1px;
++}
++.cr-calc-out {
++  position:sticky;
++  top:84px;
++  background:var(--dark);
++  color:#EDEAE3;
++  border-radius:12px;
++  padding:22px;
++  display:grid;
++  gap:12px;
++}
++.cr-calc-out .cr-k {
++  color:#7FD1B9;
++}
++.cr-big {
++  margin:0;
++  font-size:clamp(1.9rem,5vw,2.8rem);
++  font-weight:650;
++  letter-spacing:-.03em;
++  line-height:1.1;
++  overflow-wrap:anywhere;
++}
++.cr-big small {
++  font-size:.9rem;
++  font-weight:500;
++  color:#B7C0BB;
++  letter-spacing:0;
++}
++.cr-calc-out dl {
++  margin:0;
++  display:grid;
++  gap:8px;
++}
++.cr-calc-out dl div {
++  display:flex;
++  justify-content:space-between;
++  gap:12px;
++  font-size:.9rem;
++  border-top:1px solid rgba(255,255,255,.12);
++  padding-top:8px;
++}
++.cr-calc-out dt {
++  color:#B7C0BB;
++}
++.cr-calc-out dd {
++  margin:0;
++  font-weight:650;
++  text-align:right;
++}
++.cr-calc-out .cr-goal {
++  color:#B7C0BB;
++}
++.cr-calc-out .cr-goalout {
++  margin:0;
++  font-size:.86rem;
++  color:#DCE3DF;
++}
++.cr-calc-out .btn {
++  text-align:center;
++}
++@media (max-width:860px) {
++  .cr-calc {
++    grid-template-columns:minmax(0,1fr);
++  }
++  .cr-calc-out {
++    position:static;
++  }
++}

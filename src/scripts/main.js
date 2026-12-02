@@ -95,6 +95,58 @@
     });
   }
 
+  /* ---------- Income calculator (careers): projection only; mirrors lmmxTenantMonthly() in src/lib/earnings.js ---------- */
+  $$('.cr-calc').forEach((root) => {
+    let cfg;
+    try {
+      cfg = JSON.parse(root.dataset.calc);
+    } catch (_) {
+      return;
+    }
+    const q = (n) => root.querySelector(`[name="${n}"]`);
+    const out = (n) => root.querySelector(`[data-out="${n}"]`);
+    const kes = (n) => 'KES ' + Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const num = (n, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(Number(q(n).value) || 0)));
+    const bps = (credit) => cfg.lmmx.tiers.reduce((b, t) => (credit >= t.fromKes ? t.deskBps : b), cfg.lmmx.tiers[0].deskBps);
+    const tenant = (rent, freq, completion) => {
+      const n = cfg.lmmx.perMonth[freq];
+      const credit = Math.max(cfg.lmmx.minCredit, Math.floor(rent / n));
+      const per = Math.floor((credit * bps(credit)) / 100);
+      const bonus = n >= 2 ? Math.floor((cfg.lmmx.bonus * 100 * completion) / 100) : 0;
+      return Math.floor((n * per + bonus) / 100);
+    };
+    const plan = (list, name, rankKey) => {
+      const i = Number(q(name).value);
+      return i >= 0 && list[i] ? list[i][rankKey] : 0;
+    };
+    const run = () => {
+      const tenants = num('tenants', 0, 5000);
+      const rent = num('rent', cfg.lmmx.rentMin, cfg.lmmx.rentMax);
+      const completion = num('completion', 0, 100);
+      const rankKey = q('rank').value === 'clerk' ? 'clerk' : 'senior';
+      const per = tenant(rent, q('freq').value, completion);
+      const lmmx = per * tenants;
+      const other =
+        num('chamas', 0, 5000) * plan(cfg.plans.mychama, 'chamaPlan', rankKey) +
+        num('landlords', 0, 5000) * plan(cfg.plans.pms, 'pmsPlan', rankKey) +
+        num('jobs', 0, 5000) * cfg.job.net;
+      const month = lmmx + other;
+      out('month').textContent = kes(month);
+      out('year').textContent = kes(month * 12);
+      out('lmmx').textContent = kes(lmmx);
+      out('pertenant').textContent = kes(per);
+      out('other').textContent = kes(other);
+      const goal = num('goal', 0, 100000000);
+      out('goal').textContent =
+        goal > 0 && per > 0
+          ? `About ${Math.ceil(Math.max(0, goal - other) / per).toLocaleString('en-KE')} rent-instalment tenants to reach ${kes(goal)} a month at these numbers.`
+          : 'Set a goal to see how many tenants it takes.';
+    };
+    root.addEventListener('input', run);
+    root.addEventListener('change', run);
+    run();
+  });
+
   /* ---------- Contact form (works with no backend: opens the visitor's email app) ---------- */
   const form = $('#contact-form');
   if (form) {

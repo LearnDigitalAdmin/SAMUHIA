@@ -186,6 +186,10 @@
     {
       "q": "Is there a WhatsApp number for Plot Yangu?",
       "a": "Yes. Message the SAMUHIA WhatsApp bot on +254 101 716 473. From its menu, landlords can use Landlord Watch, tenants can pay rent and get rent invoices, and anyone can search House to Rent. It works in English and Kiswahili."
+    },
+    {
+      "q": "What is Lipa Mdogo Mdogo?",
+      "a": "A feature that lets tenants pay rent in small amounts, from KES 10, whenever they can, while the landlord receives the full rent on the due date. A Samuhia Desk agent sets it up with the tenant."
     }
   ],
   "presentation": {
@@ -259,7 +263,8 @@
   "featureSlugs": [
     "landlord-watch",
     "house-to-rent",
-    "lipa-mos-mos"
+    "lipa-mos-mos",
+    "lipa-mdogo-mdogo"
   ],
   "whatsappBot": "Landlords and tenants can use the SAMUHIA WhatsApp bot on +254 101 716 473 to follow rent with Landlord Watch, search vacant units with House to Rent, pay rent, get rent invoices and open links to manage their plot, in English or Kiswahili.",
   "leadCta": {
