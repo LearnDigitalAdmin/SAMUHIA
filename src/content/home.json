@@ -1,19 +1,19 @@
 {
-  "seoTitle": "SAMUHIA — Technology That Moves Business Forward",
+  "seoTitle": "SAMUHIA — Plot Yangu Property Management for Kenya",
   "hero": {
-    "eyebrow": "Technology built for the real world · Kenya",
-    "titleLead": "Technology That Moves",
-    "titleEmphasis": "Business Forward.",
-    "lead": "SAMUHIA builds practical digital products that help businesses, institutions, communities and individuals operate, connect and grow.",
+    "eyebrow": "Plot Yangu · Property management · Kenya",
+    "titleLead": "Run every property,",
+    "titleEmphasis": "every team, every shilling.",
+    "lead": "Plot Yangu is SAMUHIA's flagship platform for landlords and agencies: properties, tenants, M-Pesa rent, team roles, agency offices and built-in accounting, working even offline.",
     "primaryCta": {
-      "label": "Explore our products",
-      "href": "/products/"
+      "label": "Open Plot Yangu",
+      "href": "/products/plot-yangu/"
     },
     "secondaryCta": {
-      "label": "About SAMUHIA",
-      "href": "/about/"
+      "label": "Explore all products",
+      "href": "/products/"
     },
-    "ecosystemTitle": "Different products. One technology ecosystem.",
+    "ecosystemTitle": "Plot Yangu at the centre of one technology ecosystem.",
     "ecosystemHint": "Select a product to see what it does."
   },
   "stats": [
@@ -35,9 +35,9 @@
     }
   ],
   "intro": {
-    "eyebrow": "01 — Built for the real world",
-    "title": "One company. Multiple digital systems.",
-    "lead": "SAMUHIA builds focused products for different operational environments while keeping a common technology ecosystem underneath.",
+    "eyebrow": "01 — The SAMUHIA ecosystem",
+    "title": "Plot Yangu, supported by an ecosystem built around it.",
+    "lead": "Plot Yangu leads. Payments, Desk, MyChama and MyRegister share the same technology underneath.",
     "productsHeading": "Our products"
   },
   "solutions": {
@@ -88,11 +88,11 @@
     }
   },
   "cta": {
-    "title": "Explore what we're building.",
-    "lead": "From community finance to property management, education and digital services, explore the technology powering the SAMUHIA ecosystem.",
+    "title": "Start with Plot Yangu.",
+    "lead": "Landlords, agencies, developers and cooperatives can register interest, or open the app and start with 3 months of Business free.",
     "primary": {
-      "label": "Explore products",
-      "href": "/products/"
+      "label": "Open Plot Yangu",
+      "href": "/products/plot-yangu/"
     },
     "secondary": {
       "label": "Contact SAMUHIA",
@@ -102,12 +102,16 @@
   },
   "faq": [
     {
+      "q": "What is Plot Yangu?",
+      "a": "Plot Yangu is SAMUHIA's flagship property management platform for landlords and agencies in Kenya. It covers properties, tenants, invoices, M-Pesa rent, team roles, agency offices and built-in accounting, and works offline."
+    },
+    {
       "q": "What is SAMUHIA?",
       "a": "SAMUHIA is a Kenyan technology company founded in 2023 that builds practical digital products for businesses, institutions, communities and individuals."
     },
     {
       "q": "Which products does SAMUHIA offer?",
-      "a": "Plot Yangu for property management, MyRegister for school attendance and parent SMS, MyChama for chamas, Samuhia Desk for agents who support them, and Samuhia Payments, the payment layer behind them."
+      "a": "Plot Yangu for property management, with Samuhia Payments as its payment layer, Samuhia Desk for agents who support landlords, MyChama for chamas and MyRegister for school attendance and parent SMS."
     },
     {
       "q": "Is MyRegister free?",
@@ -130,10 +134,49 @@
       "a": "Yes. Samuhia Desk is our agent programme. Approved agents help chamas, schools and landlords go digital and earn commission, including on rent paid in small amounts through Lipa Mdogo Mdogo. Income is not guaranteed. Projected figures and a calculator are on the careers page."
     }
   ],
-  "description": "SAMUHIA is a Kenyan technology company building practical digital products for property management, schools, chamas, payments and small businesses.",
+  "description": "SAMUHIA builds Plot Yangu, Kenya's property management platform with teams, agency offices, accounting and M-Pesa rent, plus payments, chama and school tools.",
   "bot": {
     "title": "Chat with SAMUHIA on WhatsApp",
     "text": "Our WhatsApp bot is open on +254 101 716 473. Message it to pay rent, get a rent invoice, open your chama, follow your property with Landlord Watch or search for a house to rent, in English or Kiswahili.",
     "text2": ""
+  },
+  "flagship": {
+    "eyebrow": "Our flagship · Plot Yangu",
+    "title": "Property management that has grown into a full platform.",
+    "lead": "From one landlord to a multi-office agency, Plot Yangu keeps your team, your tenants and your books on the same page.",
+    "cta": {
+      "label": "See Plot Yangu",
+      "href": "/products/plot-yangu/"
+    },
+    "cta2": {
+      "label": "Get started",
+      "href": "/products/plot-yangu/get-started/"
+    },
+    "items": [
+      {
+        "title": "Teams and roles",
+        "text": "Invite managers, caretakers, agents, office admins and accountants. Everyone sees what their role needs."
+      },
+      {
+        "title": "Agency offices",
+        "text": "A Head Office with branch offices, agents and accountants, each with its own dashboard."
+      },
+      {
+        "title": "Built-in accounting",
+        "text": "Collected rent, commission, collection costs and landlord payout from one engine that balances to the cent."
+      },
+      {
+        "title": "Landlord statements",
+        "text": "Build a monthly statement in one click, with approvals and an audit log behind it."
+      },
+      {
+        "title": "M-Pesa and WhatsApp",
+        "text": "Rent by M-Pesa, SMS and WhatsApp reminders, Landlord Watch and House to Rent."
+      },
+      {
+        "title": "Works offline",
+        "text": "Online-first sync that queues safely when the signal drops. Web, Android and desktop."
+      }
+    ]
   }
 }

@@ -25,6 +25,14 @@ export const homePage = () => {
 </section>
 <div class="strip"><div class="wrap"><ul>${stats}</ul></div></div>
 
+<section aria-labelledby="flagship-title">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">${esc(h.flagship.eyebrow)}</p><h2 id="flagship-title">${esc(h.flagship.title)}</h2><p class="lead">${esc(h.flagship.lead)}</p></div>
+    <div class="grid g3">${each(h.flagship.items, (f) => `<article class="card" data-reveal style="--c:#7A3E8E"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></article>`)}</div>
+    <div class="row" style="margin-top:24px"><a class="btn pri" href="${esc(h.flagship.cta.href)}">${esc(h.flagship.cta.label)}</a><a class="btn" href="${esc(h.flagship.cta2.href)}">${esc(h.flagship.cta2.label)}</a></div>
+  </div>
+</section>
+
 <section aria-labelledby="products-title">
   <div class="wrap">
     <div class="head"><p class="eyebrow">${esc(h.intro.eyebrow)}</p><h2 id="products-title">${esc(h.intro.title)}</h2><p class="lead">${esc(h.intro.lead)}</p></div>

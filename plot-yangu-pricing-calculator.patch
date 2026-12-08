@@ -1,0 +1,635 @@
+diff --git a/scripts/lib/css.js b/scripts/lib/css.js
+index cab060c..3d6f865 100644
+--- a/scripts/lib/css.js
++++ b/scripts/lib/css.js
+@@ -2,7 +2,7 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+ // Order matters: tokens → base → layout → components → pages → utilities (responsive/a11y last).
+-export const CSS_FILES = ['tokens.css', 'base.css', 'layout.css', 'components.css', 'pages.css', 'careers.css', 'leads.css', 'legal.css', 'utilities.css'];
++export const CSS_FILES = ['tokens.css', 'base.css', 'layout.css', 'components.css', 'pages.css', 'careers.css', 'calculator.css', 'leads.css', 'legal.css', 'utilities.css'];
+ 
+ /** Conservative CSS minifier (comments + whitespace). Safe for this stylesheet. */
+ export const minify = (css) =>
+diff --git a/src/components/pricing.js b/src/components/pricing.js
+index e44e4cc..b795794 100644
+--- a/src/components/pricing.js
++++ b/src/components/pricing.js
+@@ -1,4 +1,5 @@
+ import { esc, each } from '../lib/html.js';
++import { rentCostBlock } from './py-calculator.js';
+ 
+ export const planCards = (p) =>
+   p.plans.length
+@@ -7,5 +8,5 @@ export const planCards = (p) =>
+ 
+ export const priceBlock = (p) =>
+   p.plans.length
+-    ? `${planCards(p)}${p.priceNote ? `<p class="muted" style="margin-top:16px">${esc(p.priceNote)}</p>` : ''}`
++    ? `${planCards(p)}${p.priceNote ? `<p class="muted" style="margin-top:16px">${esc(p.priceNote)}</p>` : ''}${p.slug === 'plot-yangu' ? rentCostBlock() : ''}`
+     : `<div class="card" style="max-width:640px"><h3>Pricing</h3><p>${esc(p.priceSummary)}</p>${p.priceNote ? `<p>${esc(p.priceNote)}</p>` : ''}</div>`;
+diff --git a/src/components/py-calculator.js b/src/components/py-calculator.js
+new file mode 100644
+index 0000000..af43c6b
+--- /dev/null
++++ b/src/components/py-calculator.js
+@@ -0,0 +1,92 @@
++import { esc, each } from '../lib/html.js';
++import { calculatorConfig, feeRows, SAMPLE_RENTS, tenantChargeCap, kes } from '../lib/pyPricing.js';
++import { pages } from '../lib/data.js';
++
++const D = { properties: 3, tenants: 40, rent: 12000, online: 70, msgs: 3, minutes: 30, hourly: 300, timeCut: 60, arrears: 5, arrearsCut: 30, commission: 0 };
++
++const num = (name, label, v, { min = 0, max = 100000000, step = 1, hint = '' } = {}) =>
++  `<label>${esc(label)}<input type="number" inputmode="numeric" name="${name}" min="${min}" max="${max}" step="${step}" value="${v}">${hint ? `<small>${esc(hint)}</small>` : ''}</label>`;
++const chk = (name, label, on = false) => `<label class="py-chk"><input type="checkbox" name="${name}"${on ? ' checked' : ''}> <span>${esc(label)}</span></label>`;
++
++/** The public rent-collection cost table. Effective all-in rates only. */
++export const rentCostTable = () => {
++  const rows = feeRows();
++  return `<div class="py-tablewrap"><table class="py-table"><thead><tr><th scope="col">Plan</th>${each(SAMPLE_RENTS, (r) => `<th scope="col">Rent ${kes(r)}</th>`)}</tr></thead><tbody>${each(
++    rows,
++    (r) => `<tr><th scope="row">${esc(r.name)}</th>${each(r.cells, (c) => `<td><strong>${c.pct}%</strong><span>${kes(c.cost)}</span></td>`)}</tr>`,
++  )}</tbody></table></div>`;
++};
++
++export const rentCostBlock = () => `<div class="py-costs" id="rent-costs">
++<h3>What it costs to collect rent through Plot Yangu</h3>
++<p>When a tenant pays rent through the system by M-Pesa, there is a small collection cost on top of your plan price. It is the all-in cost of processing the payment and running the service, it falls as your plan rises, and it is always shown before the payment is made. Percentages are of the rent paid.</p>
++${rentCostTable()}
++<ul class="chk">
++<li>Only rent paid <strong>through the system</strong> carries it. Cash, bank and direct M-Pesa that you record yourself cost nothing extra.</li>
++<li>Tenants add a small processing charge of 0.5% of the rent, never more than ${kes(tenantChargeCap())}, shown to them before they pay.</li>
++<li>The invoice is always credited the full rent. The charge is never taken from what the tenant owes.</li>
++<li>If an agency manages the property, the collection cost comes out of the agency's commission, not out of the landlord's rent.</li>
++<li>Lipa Mos Mos part-payments show the tenant their small service charge before they pay.</li>
++</ul>
++<p><a class="btn pri" href="/products/plot-yangu/calculator/">Work out your own cost and savings</a></p>
++</div>`;
++
++export const pyCalculator = () => {
++  const cfg = calculatorConfig();
++  return `<div class="cr-calc py-calc" id="calc" data-pycalc="${esc(JSON.stringify(cfg))}">
++  <div class="cr-calc-in">
++    <fieldset><legend>Your portfolio</legend>
++      ${num('properties', 'Properties', D.properties, { min: 1, max: 1000 })}
++      ${num('tenants', 'Tenants (occupied units)', D.tenants, { min: 1, max: 100000 })}
++      ${num('rent', 'Average monthly rent (KES)', D.rent, { min: 500, step: 500 })}
++      ${num('online', 'Rent paid through the system (%)', D.online, { max: 100, step: 5, hint: 'The rest is cash, bank or direct M-Pesa you record yourself, at no extra cost.' })}
++    </fieldset>
++    <fieldset><legend>What you need</legend>
++      ${chk('sync', 'Cloud sync across my devices')}
++      ${chk('logo', 'My own logo on invoices')}
++      ${chk('agency', 'Agency accounts: branch offices and agents')}
++      ${chk('sms', 'Automatic SMS to tenants', true)}
++      ${num('msgs', 'SMS per tenant each month', D.msgs, { max: 60, hint: 'Invoice, payment and a reminder is about 3.' })}
++    </fieldset>
++    <details class="py-assume"><summary>Savings assumptions (change them to your own)</summary>
++      <fieldset>
++        ${num('minutes', 'Minutes of rent admin per tenant each month', D.minutes, { max: 600 })}
++        ${num('hourly', 'What an hour of your time is worth (KES)', D.hourly, { step: 50 })}
++        ${num('timeCut', 'Admin time Plot Yangu removes (%)', D.timeCut, { max: 100, step: 5 })}
++        ${num('arrears', 'Rent now lost to late or missed payment (%)', D.arrears, { max: 100 })}
++        ${num('arrearsCut', 'Share of that recovered with reminders and receipts (%)', D.arrearsCut, { max: 100, step: 5 })}
++        ${num('commission', 'Management fee you pay now, optional (% of rent)', D.commission, { max: 30, step: 0.5, hint: 'Leave 0 if you manage yourself.' })}
++      </fieldset>
++    </details>
++  </div>
++  <div class="cr-calc-out" role="status" aria-live="polite">
++    <p class="cr-k">Recommended plan</p>
++    <p class="cr-big"><span data-out="plan">—</span></p>
++    <p class="py-why" data-out="why"></p>
++    <dl>
++      <div><dt>Plan, a month</dt><dd data-out="planCost">—</dd></div>
++      <div><dt>Collection cost, a month</dt><dd data-out="collect">—</dd></div>
++      <div><dt>SMS, a month</dt><dd data-out="smsCost">—</dd></div>
++      <div class="py-total"><dt>Total, a month</dt><dd data-out="total">—</dd></div>
++      <div><dt>Collected online, a month</dt><dd data-out="online">—</dd></div>
++      <div><dt>Reaches you after collection cost</dt><dd data-out="net">—</dd></div>
++      <div><dt>Cost per tenant, a month</dt><dd data-out="pertenant">—</dd></div>
++      <div><dt>Cost as % of all rent</dt><dd data-out="pct">—</dd></div>
++    </dl>
++    <p class="cr-k">Estimated benefit, a month</p>
++    <dl>
++      <div><dt>Time saved</dt><dd data-out="time">—</dd></div>
++      <div><dt>Rent recovered</dt><dd data-out="recovered">—</dd></div>
++      <div><dt>Management fee avoided</dt><dd data-out="mgmt">—</dd></div>
++      <div class="py-total"><dt>Net benefit after cost</dt><dd data-out="benefit">—</dd></div>
++      <div><dt>Net benefit, a year</dt><dd data-out="benefitYear">—</dd></div>
++    </dl>
++    <p class="py-trial" data-out="trial"></p>
++    <p class="py-tenant" data-out="tenantNote"></p>
++    <a class="btn pri" href="/products/plot-yangu/get-started/">Get started with Plot Yangu</a>
++  </div>
++</div>
++<div class="py-compare"><h3>Every plan for your numbers</h3><div class="py-tablewrap"><table class="py-table" data-out="compare"><thead><tr><th scope="col">Plan</th><th scope="col">Fits</th><th scope="col">Plan</th><th scope="col">Collection</th><th scope="col">SMS</th><th scope="col">Total a month</th></tr></thead><tbody></tbody></table></div></div>
++<ul class="chk py-benefits" data-out="benefits"></ul>
++<p class="muted cr-note">${esc(pages.pyCalculator.note)}</p>`;
++};
+diff --git a/src/content/pages.json b/src/content/pages.json
+index 34f9fad..5f5bfd3 100644
+--- a/src/content/pages.json
++++ b/src/content/pages.json
+@@ -21,8 +21,8 @@
+     "seoTitle": "Pricing — SAMUHIA Plans in Kenya Shillings",
+     "description": "Plans and pricing for Plot Yangu, MyChama and MyRegister, plus how fees work for Samuhia Desk and Samuhia Payments. All prices in KES.",
+     "title": "Pricing by product.",
+-    "lead": "Every plan is paid by M-Pesa. Plot Yangu includes a 3-month Business trial with no card, and MyRegister is free.",
+-    "footnote": "Prices are in Kenya shillings and can change. Confirm current prices in each app before you subscribe."
++    "lead": "Every plan is paid by M-Pesa. Plot Yangu includes a 3-month Business trial with no card, and MyRegister is free. Rent paid through Plot Yangu carries a small, published collection cost.",
++    "footnote": "Prices are in Kenya shillings and can change. Collection costs are estimates for rent paid through the system; the amounts shown in the app before each payment are final. Confirm current prices in each app before you subscribe."
+   },
+   "resources": {
+     "seoTitle": "Resources — Guides, Updates and Stories",
+@@ -71,5 +71,12 @@
+     "description": "The page you are looking for does not exist or may have moved.",
+     "title": "Looks like you've taken a wrong turn.",
+     "lead": "The page you're looking for doesn't exist or may have moved."
++  },
++  "pyCalculator": {
++    "seoTitle": "Plot Yangu Cost and Savings Calculator | SAMUHIA",
++    "description": "Work out your Plot Yangu plan, rent collection cost, SMS cost and estimated savings from your units, rent and tenants. Free, in KES.",
++    "title": "What will Plot Yangu cost you, and what will it save?",
++    "lead": "Enter your properties, tenants and rent. We recommend the plan, add up the plan, collection and SMS costs, and estimate what you save.",
++    "note": "An estimate from the numbers you enter and the assumptions you can change. It is not a quote. Collection cost applies only to rent paid through the system, shown in the app before each payment. Rents above about KES 200,000 are slightly overestimated."
+   }
+ }
+diff --git a/src/content/products/payments.json b/src/content/products/payments.json
+index 4a0b9d0..f7f0418 100644
+--- a/src/content/products/payments.json
++++ b/src/content/products/payments.json
+@@ -53,7 +53,7 @@
+     }
+   ],
+   "plans": [],
+-  "priceNote": "There is no subscription. Fees are shown before each payment: Paystack's transaction fee plus a small service fee that depends on the product. For rent through Plot Yangu, that is 1.5% for the platform.",
++  "priceNote": "There is no subscription. Fees are shown before each payment: the payment processor's fee plus a small service fee that depends on the product. For rent through Plot Yangu, the all-in collection cost depends on the landlord's plan and is listed on the Plot Yangu pricing page.",
+   "priceSummary": "No subscription. Fees are shown before each payment.",
+   "ctaLabel": "Open Samuhia Payments",
+   "ctaSecondary": "Explore Samuhia Payments",
+diff --git a/src/content/products/plot-yangu.json b/src/content/products/plot-yangu.json
+index ba55058..cf791ec 100644
+--- a/src/content/products/plot-yangu.json
++++ b/src/content/products/plot-yangu.json
+@@ -8,8 +8,8 @@
+   "appUrl": "https://plot.samuhia.co.ke",
+   "color": "#7A3E8E",
+   "abbr": "PY",
+-  "description": "Properties, units, tenants, invoices and M-Pesa rent in one dashboard. Works offline on web, Android and desktop.",
+-  "longDescription": "Plot Yangu is a property management app for landlords and property agents in Kenya. It keeps properties, units, tenants, invoices and M-Pesa payments in one dashboard, stores your data on your device first so it works offline, and syncs across devices in the cloud on paid plans. Landlord Watch gives landlords of agent-managed properties a read-only view of their rent on WhatsApp or the web, and House to Rent lists vacant units for people searching by area on WhatsApp.",
++  "description": "Properties, units, tenants, invoices, leases and M-Pesa rent in one dashboard. Works offline on web, Android and desktop.",
++  "longDescription": "Plot Yangu is a property management app for landlords and property agents in Kenya. It keeps properties, units, tenants, invoices, leases and M-Pesa payments in one dashboard, stores your data on your device first so it works offline, and syncs across devices in the cloud on paid plans. Agencies can run a head office with branch offices, agents and accountants, and a built-in accounting engine turns what was actually collected into landlord statements and profit and loss. Landlord Watch gives landlords of agent-managed properties a read-only view of their rent on WhatsApp or the web, House to Rent lists vacant units for people searching by area, and Lipa Mos Mos lets tenants pay rent a little at a time.",
+   "problem": "Rent tracking, arrears, expenses and tenant messages are scattered, so owners rarely see the true financial picture of their properties.",
+   "features": [
+     "Multiple properties and units",
+@@ -21,18 +21,30 @@
+     "Landlord Watch: landlords of agent-managed properties see rent collected, pending and payable on WhatsApp or the web",
+     "House to Rent: vacant units listed for people searching by area on WhatsApp, with SMS inquiries to the manager",
+     "Excel and PDF exports and reports",
+-    "Your own logo on invoices (Business and above)",
+-    "Multi-device cloud sync (Solo and above)",
+     "Works offline, data stored on your device",
+     "Web app, Android app and Windows, macOS and Linux desktop apps",
+-    "Lipa Mos Mos: tenants can pay rent a little at a time, and invoices keep an honest record of part-payments"
++    "Lipa Mos Mos: tenants can pay rent a little at a time, and invoices keep an honest record of part-payments",
++    "Your own logo on invoices (Business and above)",
++    "Multi-device cloud sync (Solo and above)",
++    "Digital leases: clause-based agreements issued as a PDF with an SMS link, with tenant renewal and extension requests",
++    "Teams with roles: managers, caretakers and accountants see only what their role allows, with an audit log of every change",
++    "Agency accounts: head office, branch offices, agents and accountants, each with their own dashboard (Professional and above)",
++    "Built-in accounting: rent counts when collected, commission and collection costs are worked out for you, and monthly landlord statements balance to the cent",
++    "Agent profit and loss, with CSV export for your accountant",
++    "Part-payments handled honestly: a part-paid invoice stays partial, is chased like an unpaid one, and counts only what was received",
++    "Tenant screening and credit reports, and a payment-behaviour score for every tenant",
++    "Tenant moves: hand a tenant to another landlord or agency with a code handshake, with nothing deleted and unpaid invoices staying with the old landlord",
++    "Multi-unit tenants: one tenant can rent more than one unit and be billed correctly for each",
++    "KRA rental income (MRI) working papers and annual summaries for each property",
++    "Clear rent collection costs: every payment shows what the tenant paid, what was deducted and your net payout"
+   ],
+   "steps": [
+     "Add a property. Everything saves to your device first, so it works with no signal.",
+-    "Add tenants to units, with their phone numbers for invoices and messages.",
++    "Add tenants to units, with their phone numbers for invoices and messages, and issue a lease if you want one.",
+     "Generate invoices in a few taps, each with a downloadable PDF.",
+-    "Tenants pay by M-Pesa and payments are matched to the invoice automatically.",
+-    "Invoice, payment and overdue messages go out by SMS, with WhatsApp as backup."
++    "Tenants pay by M-Pesa and payments are matched to the invoice automatically, part-payments included.",
++    "Invoice, payment and overdue messages go out by SMS, with WhatsApp as backup.",
++    "Close the month: build the landlord statement from what was collected and see your profit and loss."
+   ],
+   "facts": [
+     {
+@@ -49,7 +61,7 @@
+     },
+     {
+       "label": "Payments",
+-      "value": "M-Pesa through Samuhia Payments"
++      "value": "M-Pesa through Samuhia Payments, with a small plan-based collection cost"
+     },
+     {
+       "label": "WhatsApp",
+@@ -71,20 +83,6 @@
+       "highlight": false,
+       "tag": ""
+     },
+-    {
+-      "name": "Starter",
+-      "price": "KES 700",
+-      "per": "/ month",
+-      "description": "For a landlord with a handful of properties.",
+-      "features": [
+-        "Up to 3 properties, 30 tenants",
+-        "Invoice generation",
+-        "Basic reports",
+-        "Light footer branding"
+-      ],
+-      "highlight": false,
+-      "tag": ""
+-    },
+     {
+       "name": "Solo Property Enterprise",
+       "price": "KES 299",
+@@ -107,6 +105,7 @@
+       "features": [
+         "Up to 9 properties, 126 tenants",
+         "Your logo, no Plot Yangu branding",
++        "Up to 3 team members",
+         "Excel and PDF export",
+         "Arrears tracking",
+         "Multi-device cloud sync"
+@@ -121,6 +120,8 @@
+       "description": "Larger portfolios that need advanced reporting.",
+       "features": [
+         "Up to 16 properties, 300 tenants",
++        "Agency accounts: 1 branch office, 10 agents",
++        "Up to 10 team members",
+         "Automatic tenant notifications",
+         "Advanced reports",
+         "Priority email and WhatsApp"
+@@ -134,18 +135,19 @@
+       "per": "/ month",
+       "description": "Unlimited properties with full white-label invoices.",
+       "features": [
+-        "Unlimited properties and tenants",
++        "Unlimited properties, up to 1,000 tenants",
++        "Agency accounts: 3 branch offices, 50 agents, 2 accountants",
+         "Full white-label invoices",
+         "Bulk invoice sending",
+-        "Advanced analytics and team access",
++        "Advanced analytics",
+         "Phone and WhatsApp support"
+       ],
+       "highlight": false,
+       "tag": ""
+     }
+   ],
+-  "priceNote": "New accounts get 3 months of Business free, no card needed. Pay by M-Pesa. Tenant SMS credits are bought separately and get cheaper on higher plans: KES 0.75 on Free and Starter, 0.70 on Solo, 0.60 on Business, 0.50 on Professional and 0.40 on Enterprise.",
+-  "priceSummary": "Six plans from free to KES 5,600 a month. See the plans above.",
++  "priceNote": "New accounts get 3 months of Business free, no card needed. Pay by M-Pesa. Rent paid through Plot Yangu carries a small collection cost that falls as your plan rises, shown in full below; cash, bank and direct M-Pesa you record yourself cost nothing extra. Tenant SMS credits are bought separately and get cheaper on higher plans: KES 0.75 on Free, 0.70 on Solo, 0.60 on Business, 0.50 on Professional and 0.40 on Enterprise.",
++  "priceSummary": "Five plans from free to KES 5,600 a month, plus a small, plan-based cost on rent paid through the system. See the plans above.",
+   "ctaLabel": "Open Plot Yangu",
+   "ctaSecondary": "View pricing",
+   "connects": "Tenants pay rent through Samuhia Payments, and approved Samuhia Desk agents can support landlords and collect rent on their behalf. Landlord Watch and House to Rent extend Plot Yangu to landlords and house hunters on WhatsApp, and Lipa Mos Mos lets tenants pay rent a little at a time.",
+@@ -167,6 +169,18 @@
+       "q": "What does the free trial include?",
+       "a": "New accounts get 3 months of Business free, with no card needed: cloud sync, your logo on invoices, arrears tracking and Excel and PDF export."
+     },
++    {
++      "q": "What does it cost to collect rent through Plot Yangu?",
++      "a": "Rent paid through the system carries a small collection cost, from about 1.15% on Enterprise to about 1.75% on Free for rents up to KES 30,000, on top of your plan price. Tenants add a small processing charge of up to KES 150. Cash, bank and direct M-Pesa you record yourself cost nothing extra. The pricing page lists every plan, and the calculator works it out for your portfolio."
++    },
++    {
++      "q": "Who pays the collection cost when an agency manages a property?",
++      "a": "The agency, out of its commission. The landlord is paid the rent less the agreed commission and costs, with no collection fee taken out of their share."
++    },
++    {
++      "q": "Can I issue leases in Plot Yangu?",
++      "a": "Yes. Create a lease from editable clauses, issue it as a PDF with an SMS link, and handle tenant requests to renew or extend."
++    },
+     {
+       "q": "Does it notify tenants automatically?",
+       "a": "Yes. New invoices, payment confirmations and overdue reminders go out by SMS first, with WhatsApp as a backup for tenants who opted in."
+@@ -271,5 +285,43 @@
+     "label": "Get started",
+     "href": "/products/plot-yangu/get-started/",
+     "text": "Landlords, agencies, developers, cooperatives and caretakers can register their interest here:"
++  },
++  "improvements": [
++    {
++      "title": "Honest, visible collection costs",
++      "text": "Every rent payment made through the system shows what the tenant paid, what was deducted for collection and what reaches you. Higher plans pay less."
++    },
++    {
++      "title": "Accounting you can trust",
++      "text": "One accounting engine behind the dashboard, landlord statements and Landlord Watch, so the numbers always agree. Rent counts when it is collected, and commission is earned only on collected rent."
++    },
++    {
++      "title": "Agencies and teams",
++      "text": "Head office, branch offices, agents and accountants with role-based access and an audit log, so an agency can run many landlords from one place."
++    },
++    {
++      "title": "Leases and tenant requests",
++      "text": "Issue clause-based leases as PDFs with an SMS link, and let tenants ask to renew or extend."
++    },
++    {
++      "title": "Better tenant decisions",
++      "text": "Screening, credit reports and a payment-behaviour score that treats part-payments fairly."
++    },
++    {
++      "title": "Tenants who move or rent more than one unit",
++      "text": "Hand a tenant to another organisation safely, and bill tenants who rent several units."
++    },
++    {
++      "title": "Rent your way",
++      "text": "Lipa Mos Mos lets tenants pay a little at a time while you are settled on the due date, and the WhatsApp bot lets tenants pay and get invoices in English or Kiswahili."
++    },
++    {
++      "title": "Tax-ready records",
++      "text": "Monthly MRI working papers and annual rental income summaries for each property."
++    }
++  ],
++  "calculatorCta": {
++    "label": "Cost and savings calculator",
++    "href": "/products/plot-yangu/calculator/"
+   }
+ }
+diff --git a/src/lib/pyPricing.js b/src/lib/pyPricing.js
+new file mode 100644
+index 0000000..6e392bc
+--- /dev/null
++++ b/src/lib/pyPricing.js
+@@ -0,0 +1,66 @@
++// Plot Yangu pricing maths for the website: rent collection costs, plan fit and the calculator config.
++// PRIVATE to the build. Only EFFECTIVE all-in rates are ever written to a page; how a rate is made up is never published.
++// Source of truth: PMS src/services/accounting/feeSchedule.ts and PAY functions/src/desk/rentFees.ts (schedule v2).
++// Plan prices come from src/content/products/plot-yangu.json; SMS rates mirror PAY PMS_TIER_SMS_RATE.
++import { productBySlug } from './data.js';
++import { parseKes, kes } from './earnings.js';
++
++const GATEWAY_PCT = 1.0; // net processing share after the tenant's own charge, for rent up to KES 30,000
++const TENANT_PCT = 0.5;
++const TENANT_CAP_KES = 150;
++const BIG_RENT_FROM_KES = 30000;
++
++// name on the site -> limits and the platform share. platformPct never leaves this file.
++const PLAN_RULES = {
++  'Free Forever': { tier: 'free', platformPct: 0.75, properties: 1, tenants: 5, smsRate: 0.75, sync: false, logo: false, agency: false },
++  'Solo Property Enterprise': { tier: 'solo', platformPct: 0.5, properties: 1, tenants: 20, smsRate: 0.7, sync: true, logo: false, agency: false },
++  Business: { tier: 'business', platformPct: 0.4, properties: 9, tenants: 126, smsRate: 0.6, sync: true, logo: true, agency: false },
++  Professional: { tier: 'pro', platformPct: 0.25, properties: 16, tenants: 300, smsRate: 0.5, sync: true, logo: true, agency: true },
++  Enterprise: { tier: 'enterprise', platformPct: 0.15, properties: null, tenants: 1000, smsRate: 0.4, sync: true, logo: true, agency: true },
++};
++
++export const SAMPLE_RENTS = [5000, 10000, 30000, 100000];
++
++const planList = () =>
++  productBySlug('plot-yangu').plans.map((pl) => {
++    const rule = PLAN_RULES[pl.name];
++    if (!rule) throw new Error(`pyPricing: no rules for Plot Yangu plan "${pl.name}"`);
++    return { name: pl.name, price: parseKes(pl.price), ...rule };
++  });
++
++/** All-in cost to the account holder of ONE rent payment of `rent` KES made through the system (before rounding). */
++export const collectionCost = (rent, platformPct) => {
++  const tenantFee = Math.min((rent * TENANT_PCT) / 100, TENANT_CAP_KES);
++  return Math.max(0, (rent * (GATEWAY_PCT + TENANT_PCT)) / 100 - tenantFee) + (rent * platformPct) / 100;
++};
++
++/** Rows for the public fee table: effective all-in % per plan at sample rents. */
++export const feeRows = () =>
++  planList().map((p) => ({
++    name: p.name,
++    cells: SAMPLE_RENTS.map((r) => {
++      const c = collectionCost(r, p.platformPct);
++      return { rent: r, cost: Math.round(c), pct: Math.round((c / r) * 10000) / 100 };
++    }),
++  }));
++
++export const tenantChargeCap = () => TENANT_CAP_KES;
++
++export const calculatorConfig = () => ({
++  plans: planList().map((p) => ({
++    name: p.name,
++    price: p.price,
++    properties: p.properties,
++    tenants: p.tenants,
++    smsRate: p.smsRate,
++    sync: p.sync,
++    logo: p.logo,
++    agency: p.agency,
++    // effective all-in rate on rent up to KES 30,000 (percent of rent)
++    costPct: Math.round((GATEWAY_PCT + p.platformPct) * 100) / 100,
++  })),
++  big: { from: BIG_RENT_FROM_KES, extraPct: TENANT_PCT, cap: TENANT_CAP_KES },
++  trial: { plan: 'Business', months: 3 },
++});
++
++export { kes };
+diff --git a/src/pages/calculator.js b/src/pages/calculator.js
+new file mode 100644
+index 0000000..8e97708
+--- /dev/null
++++ b/src/pages/calculator.js
+@@ -0,0 +1,24 @@
++import { esc } from '../lib/html.js';
++import { pages, abs } from '../lib/data.js';
++import * as ld from '../seo/jsonld.js';
++import { pyCalculator, rentCostBlock } from '../components/py-calculator.js';
++
++export const pyCalculatorPage = () => {
++  const c = pages.pyCalculator;
++  const path = '/products/plot-yangu/calculator/';
++  const crumbs = [{ label: 'Products', href: '/products/' }, { label: 'Plot Yangu', href: '/products/plot-yangu/' }, { label: 'Calculator' }];
++  const markdown = `# ${c.title}\n\n> ${c.lead}\n\nUse the calculator at ${abs(path)}. It recommends the cheapest Plot Yangu plan that fits your properties, tenants and needs, adds up plan, rent collection and SMS costs, and estimates time saved, rent recovered and management fees avoided. Collection cost applies only to rent paid through the system; see ${abs('/pricing/')} for every plan.\n`;
++  return {
++    path,
++    title: c.seoTitle,
++    description: c.description,
++    crumbs,
++    hasMarkdown: true,
++    markdown,
++    jsonld: [
++      ld.webPage({ path, title: c.seoTitle, description: c.description }),
++      { '@type': 'WebApplication', name: 'Plot Yangu cost and savings calculator', url: abs(path), applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, description: c.description },
++    ],
++    body: `<div class="page wrap"><p class="eyebrow">Plot Yangu</p><h1>${esc(c.title)}</h1><p class="lead">${esc(c.lead)}</p>${pyCalculator()}<section aria-labelledby="costs" style="margin-top:48px"><h2 id="costs">Rent collection costs by plan</h2>${rentCostBlock()}</section></div>`,
++  };
++};
+diff --git a/src/pages/index.js b/src/pages/index.js
+index 28112af..36e683d 100644
+--- a/src/pages/index.js
++++ b/src/pages/index.js
+@@ -9,6 +9,7 @@ import { aboutPage, founderPage, securityPage } from './company.js';
+ import { allCareerPages } from './careers.js';
+ import { leadPage } from './leads.js';
+ import { pricingPage } from './pricing.js';
++import { pyCalculatorPage } from './calculator.js';
+ import { resourcesPage, supportPage, contactPage, notFoundPage } from './misc.js';
+ import { privacyPage, termsPage } from './legal.js';
+ 
+@@ -20,6 +21,7 @@ export const allPages = () => {
+     ...allSolutionPages(),
+     ...allFeaturePages(),
+     pricingPage(),
++    pyCalculatorPage(),
+     aboutPage(),
+     founderPage(),
+     securityPage(),
+diff --git a/src/pages/products.js b/src/pages/products.js
+index fcb33b6..65a810c 100644
+--- a/src/pages/products.js
++++ b/src/pages/products.js
+@@ -43,12 +43,13 @@ export const productPage = (p) => {
+       <h1>${esc(p.name)}</h1>
+       <p class="lead">${esc(p.longDescription)}</p>
+       <p style="margin-top:14px">${badge(p.status)}${p.presentation.hub ? ' <span class="badge hub" style="--hub:' + esc(p.presentation.ecoColor) + '">Connects to every product</span>' : ''}</p>
+-      <div class="row">${cta}${p.plans.length ? `<a class="btn" href="#pricing">View pricing</a>` : ''}</div>
++      <div class="row">${cta}${p.plans.length ? `<a class="btn" href="#pricing">View pricing</a>` : ''}${p.calculatorCta ? `<a class="btn" href="${esc(p.calculatorCta.href)}">${esc(p.calculatorCta.label)}</a>` : ''}</div>
+     </div>
+     ${mockup(p)}
+   </div>
+   <section aria-labelledby="problem"><h2 id="problem">The problem</h2><p>${esc(p.problem)}</p></section>
+   <section aria-labelledby="capabilities"><h2 id="capabilities">Core capabilities</h2><ul class="chk">${each(p.features, (f) => `<li>${esc(f)}</li>`)}</ul></section>
++  ${p.improvements?.length ? `<section aria-labelledby="whats-new"><h2 id="whats-new">What's new in ${esc(p.name)}</h2><div class="grid g2">${each(p.improvements, (i) => `<article class="card"><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p></article>`)}</div></section>` : ''}
+   ${p.featureSlugs?.length ? `<section aria-labelledby="featured"><h2 id="featured">Featured capabilities</h2><div class="grid g2">${each(p.featureSlugs.map(featureBySlug), (f) => `<article class="card"><h3>${esc(f.name)}</h3><p>${esc(f.cardDescription)}</p><a class="lnk" href="/features/${esc(f.slug)}/">Read about ${esc(f.name)} →</a></article>`)}</div></section>` : ''}
+   <section aria-labelledby="how"><h2 id="how">How it works</h2><ol class="steps">${each(p.steps, (s) => `<li>${esc(s)}</li>`)}</ol></section>
+   ${p.whatsappBot ? botCallout({ id: 'whatsapp-bot', title: `${p.name} on WhatsApp`, text: p.whatsappBot }) : ''}
+diff --git a/src/scripts/main.js b/src/scripts/main.js
+index c7f9da3..9d85d0b 100644
+--- a/src/scripts/main.js
++++ b/src/scripts/main.js
+@@ -147,6 +147,90 @@
+     run();
+   });
+ 
++  /* ---------- Plot Yangu cost and savings calculator: estimate only; effective rates come from src/lib/pyPricing.js ---------- */
++  $$('.py-calc').forEach((root) => {
++    let cfg;
++    try {
++      cfg = JSON.parse(root.dataset.pycalc);
++    } catch (_) {
++      return;
++    }
++    const q = (n) => root.querySelector(`[name="${n}"]`);
++    const out = (n) => root.parentNode.querySelector(`[data-out="${n}"]`) || root.querySelector(`[data-out="${n}"]`);
++    const kes = (n) => (n < 0 ? '-KES ' : 'KES ') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
++    const num = (n, lo, hi) => Math.min(hi, Math.max(lo, Number(q(n).value) || 0));
++    const on = (n) => q(n).checked;
++    // all-in cost of one rent payment through the system
++    const payCost = (rent, pct) => (rent * pct) / 100 + Math.max(0, (rent * cfg.big.extraPct) / 100 - cfg.big.cap);
++    const run = () => {
++      const props = Math.max(1, Math.floor(num('properties', 1, 1000)));
++      const tenants = Math.max(1, Math.floor(num('tenants', 1, 100000)));
++      const rent = num('rent', 500, 100000000);
++      const online = num('online', 0, 100);
++      const msgs = num('msgs', 0, 60);
++      const need = { sync: on('sync'), logo: on('logo'), agency: on('agency') };
++      const sms = on('sms');
++      const rows = cfg.plans.map((p) => {
++        const fits = (p.properties == null || props <= p.properties) && tenants <= p.tenants && (!need.sync || p.sync) && (!need.logo || p.logo) && (!need.agency || p.agency);
++        const collect = tenants * (online / 100) * payCost(rent, p.costPct);
++        const smsCost = sms ? tenants * msgs * p.smsRate : 0;
++        return { p, fits, collect, smsCost, total: p.price + collect + smsCost };
++      });
++      const fitting = rows.filter((r) => r.fits);
++      const rec = fitting.length ? fitting.reduce((a, b) => (b.total < a.total ? b : a)) : null;
++      const tb = out('compare').querySelector('tbody');
++      tb.innerHTML = rows
++        .map((r) => `<tr class="${r === rec ? 'rec' : r.fits ? '' : 'no'}"><th scope="row">${r.p.name}${r === rec ? ' (recommended)' : ''}</th><td>${r.fits ? 'Yes' : 'No'}</td><td>${kes(r.p.price)}</td><td>${kes(r.collect)}</td><td>${kes(r.smsCost)}</td><td><strong>${kes(r.total)}</strong></td></tr>`)
++        .join('');
++      const set = (n, v) => { out(n).textContent = v; };
++      const rentRoll = tenants * rent;
++      const onlineRent = rentRoll * (online / 100);
++      if (!rec) {
++        ['planCost', 'collect', 'smsCost', 'total', 'online', 'net', 'pertenant', 'pct', 'time', 'recovered', 'mgmt', 'benefit', 'benefitYear'].forEach((k) => set(k, '—'));
++        set('plan', 'Custom plan');
++        set('why', 'Your numbers are beyond the standard plans. Talk to us and we will size a plan to your portfolio.');
++        set('trial', '');
++        set('tenantNote', '');
++        out('benefits').innerHTML = '';
++        return;
++      }
++      const smallest = fitting[0];
++      set('plan', rec.p.name);
++      set('why', `Fits ${props} ${props === 1 ? 'property' : 'properties'} and ${tenants} tenants${rec !== smallest ? `, and costs less overall than ${smallest.p.name} because collection is cheaper on this plan.` : '.'}`);
++      set('planCost', kes(rec.p.price));
++      set('collect', kes(rec.collect));
++      set('smsCost', kes(rec.smsCost));
++      set('total', kes(rec.total));
++      set('online', kes(onlineRent));
++      set('net', kes(onlineRent - rec.collect));
++      set('pertenant', kes(rec.total / tenants));
++      set('pct', (rentRoll > 0 ? Math.round((rec.total / rentRoll) * 10000) / 100 : 0) + '%');
++      const time = (tenants * num('minutes', 0, 600) / 60) * num('hourly', 0, 100000) * (num('timeCut', 0, 100) / 100);
++      const recovered = rentRoll * (num('arrears', 0, 100) / 100) * (num('arrearsCut', 0, 100) / 100);
++      const mgmt = rentRoll * (num('commission', 0, 30) / 100);
++      const benefit = time + recovered + mgmt - rec.total;
++      set('time', kes(time));
++      set('recovered', kes(recovered));
++      set('mgmt', kes(mgmt));
++      set('benefit', kes(benefit));
++      if (benefit < 0) set('why', out('why').textContent + ' At these numbers the estimated benefit is below the cost: raise the savings assumptions you believe, or lower the share paid through the system.');
++      set('benefitYear', kes(benefit * 12));
++      const biz = rows.find((r) => r.p.name === cfg.trial.plan);
++      set('trial', biz && biz.fits ? `New accounts get ${cfg.trial.months} months of ${cfg.trial.plan} free, saving ${kes(biz.p.price * cfg.trial.months)} in plan fees. Collection and SMS costs still apply.` : '');
++      const tf = Math.min((rent * cfg.big.extraPct) / 100, cfg.big.cap);
++      set('tenantNote', online > 0 ? `Tenants who pay through the system add a small processing charge, about ${kes(tf)} each at this rent and never more than ${kes(cfg.big.cap)}.` : '');
++      const b = ['Invoices, receipts and overdue reminders go out automatically by SMS, with WhatsApp as backup', `Every online payment is matched to the right invoice, across ${tenants} tenants`, 'Part-payments are tracked honestly, so arrears are never hidden', 'Monthly landlord statements and profit and loss from what was actually collected'];
++      if (rec.p.sync) b.push('Your data syncs across phone, laptop and desktop');
++      if (rec.p.logo) b.push('Your own logo on every invoice');
++      if (rec.p.agency) b.push('Branch offices, agents and accountants, each seeing only what their role allows');
++      if (num('commission', 0, 30) > 0) b.push('Run it yourself and keep the management fee you pay today');
++      out('benefits').innerHTML = b.map((x) => `<li>${x}</li>`).join('');
++    };
++    root.addEventListener('input', run);
++    root.addEventListener('change', run);
++    run();
++  });
++
+   /* ---------- Contact form (works with no backend: opens the visitor's email app) ---------- */
+   const form = $('#contact-form');
+   if (form) {
+diff --git a/src/seo/markdown.js b/src/seo/markdown.js
+index 9e599e6..6867bcb 100644
+--- a/src/seo/markdown.js
++++ b/src/seo/markdown.js
+@@ -29,6 +29,8 @@ export const productMarkdown = (p) =>
+     `## Overview\n${p.longDescription}`,
+     `## The problem it solves\n${p.problem}`,
+     `## Core capabilities\n${list(p.features)}`,
++    p.improvements?.length ? `## What's new\n${list(p.improvements.map((i) => `**${i.title}:** ${i.text}`))}` : '',
++    p.calculatorCta ? `## Calculator\n${p.calculatorCta.label}: ${abs(p.calculatorCta.href)}` : '',
+     `## How it works\n${p.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`,
+     `## At a glance\n${list(p.facts.map((f) => `**${f.label}:** ${f.value}`))}`,
+     `## Pricing\n${plansMarkdown(p)}${p.priceNote ? `\n\n${p.priceNote}` : ''}`,
+diff --git a/src/styles/calculator.css b/src/styles/calculator.css
+new file mode 100644
+index 0000000..ce8a788
+--- /dev/null
++++ b/src/styles/calculator.css
+@@ -0,0 +1,25 @@
++/* ===== PLOT YANGU COST AND SAVINGS CALCULATOR + RENT COST TABLE ===== */
++.py-calc .cr-calc-in { grid-template-columns:1fr; }
++.py-calc small { color:var(--color-muted); font-size:.78rem; }
++.py-calc .py-chk { display:flex; align-items:center; gap:10px; font-size:.95rem; color:var(--color-text); }
++.py-calc .py-chk input { width:auto; accent-color:var(--color-primary); }
++.py-assume { border:1px solid var(--color-border); border-radius:var(--r); background:var(--color-surface); padding:4px 4px 0; }
++.py-assume summary { cursor:pointer; padding:12px 14px; font-weight:650; }
++.py-assume fieldset { border:0; padding:6px 14px 16px; background:transparent; }
++.py-calc .cr-calc-out { gap:10px; }
++.py-calc .cr-big { font-size:clamp(1.5rem,4vw,2.1rem); }
++.py-why,.py-trial,.py-tenant { margin:0; font-size:.84rem; color:#B7C0BB; line-height:1.45; }
++.py-calc .py-total { border-top:1px solid rgba(255,255,255,.18); padding-top:8px; font-weight:650; }
++.py-compare { margin-top:34px; }
++.py-compare h3,.py-costs h3 { margin:0 0 10px; }
++.py-tablewrap { overflow-x:auto; border:1px solid var(--color-border); border-radius:var(--r); background:var(--color-surface); margin:14px 0; }
++.py-table { width:100%; border-collapse:collapse; font-size:.9rem; min-width:560px; }
++.py-table th,.py-table td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--color-border); vertical-align:top; }
++.py-table thead th { font-size:.78rem; color:var(--color-muted); font-weight:650; }
++.py-table tbody tr:last-child > * { border-bottom:0; }
++.py-table td span { display:block; font-size:.78rem; color:var(--color-muted); }
++.py-table tr.rec { background:rgba(127,209,185,.16); }
++.py-table tr.no { opacity:.55; }
++.py-benefits { margin-top:18px; }
++.py-costs { margin-top:28px; padding:22px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); }
++@media (max-width:860px) { .py-calc { grid-template-columns:1fr; } .py-calc .cr-calc-out { position:static; } }
